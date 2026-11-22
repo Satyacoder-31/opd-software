@@ -1,7 +1,18 @@
+export type ClinicalMacroCategory =
+  | "complaints"
+  | "history"
+  | "examination"
+  | "diagnosis"
+  | "investigations"
+  | "procedures"
+  | "advice"
+  | "plan"
+  | "all";
+
 export type ClinicalMacro = {
   id: string;
   code: string;
-  category: "complaints" | "examination" | "advice" | "plan" | "all";
+  category: ClinicalMacroCategory;
   description: string;
   isBuiltIn?: boolean;
 };
@@ -206,6 +217,103 @@ export const BUILTIN_CLINICAL_MACROS: ClinicalMacro[] = [
       "• Medical symptom control: NSAID + Gastroprotection for 5-7 days\n• Lifestyle modification: avoid deep squatting and stairs\n• Isometric quadriceps strengthening daily\n• Consider intra-articular Viscosupplementation / PRP if conservative management yields incomplete relief",
     isBuiltIn: true,
   },
+
+  // --- DIAGNOSIS MACROS ---
+  {
+    id: "macro-diag-knee-oa",
+    code: "BILATERAL KNEE OA",
+    category: "diagnosis",
+    description: "Primary Osteoarthritis of Bilateral Knee Joints (Kellgren-Lawrence Grade II-III)",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-diag-lumbar-spondylosis",
+    code: "LUMBAR SPONDYLOSIS",
+    category: "diagnosis",
+    description: "Lumbar Spondylosis with Acute Musculoligamentous Back Spasm & Sciatic Radiculopathy",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-diag-frozen-shoulder",
+    code: "FROZEN SHOULDER",
+    category: "diagnosis",
+    description: "Adhesive Capsulitis (Frozen Shoulder) of Shoulder Joint - Freezing Phase",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-diag-ankle-sprain",
+    code: "ANKLE LIGAMENT SPRAIN",
+    category: "diagnosis",
+    description: "Acute Inversion Sprain of Lateral Ankle Ligament Complex (ATFL/CFL Grade I-II)",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-diag-cervical-radiculopathy",
+    code: "CERVICAL RADICULOPATHY",
+    category: "diagnosis",
+    description: "Cervical Spondylosis with C5-C6 Radiculopathy & Paraspinal Spasm",
+    isBuiltIn: true,
+  },
+
+  // --- INVESTIGATIONS MACROS ---
+  {
+    id: "macro-inv-knee-xray",
+    code: "X-RAY BOTH KNEES",
+    category: "investigations",
+    description: "X-Ray Both Knee Joints AP (Standing Weight-Bearing) & Lateral Views",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-inv-spine-xray",
+    code: "X-RAY LS SPINE",
+    category: "investigations",
+    description: "X-Ray Lumbosacral (LS) Spine AP & Lateral Views",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-inv-mri-spine",
+    code: "MRI LS SPINE",
+    category: "investigations",
+    description: "MRI Lumbosacral Spine with Whole Spine Screening",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-inv-blood-arthritis",
+    code: "ARTHRITIS SCREEN PANEL",
+    category: "investigations",
+    description: "Complete Blood Count (CBC), ESR, C-Reactive Protein (CRP Quantitative), Serum Uric Acid, Rheumatoid Factor (RA Factor)",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-inv-bone-profile",
+    code: "BONE MINERAL PROFILE",
+    category: "investigations",
+    description: "Serum Calcium, Serum Phosphorus, Serum Alkaline Phosphatase (ALP), 25-OH Vitamin D3, Serum Uric Acid",
+    isBuiltIn: true,
+  },
+
+  // --- PROCEDURES MACROS ---
+  {
+    id: "macro-proc-intraarticular-knee",
+    code: "INTRA-ARTICULAR KNEE INJ",
+    category: "procedures",
+    description: "Aspiration & Intra-articular Injection administered under strict aseptic precautions with Triamcinolone 40mg + 2% Lignocaine. Tolerated well, no acute complications.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-proc-crepe-bandage",
+    code: "COMPRESSION BANDAGING",
+    category: "procedures",
+    description: "Elastic crepe compression bandaging applied in figure-of-8 fashion with limb elevation and distal neurovascular check verified intact.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-proc-trigger-injection",
+    code: "TRIGGER POINT INJ",
+    category: "procedures",
+    description: "Local trigger point infiltration performed at tender myofascial nodule with 0.5% Bupivacaine under aseptic precautions.",
+    isBuiltIn: true,
+  },
 ];
 
 const CUSTOM_MACROS_STORAGE_KEY = "dr_orthos_custom_clinical_macros_v1";
@@ -245,6 +353,33 @@ export function saveCustomClinicalMacro(macro: Omit<ClinicalMacro, "id" | "isBui
   }
 
   return newMacro;
+}
+
+export function updateCustomClinicalMacro(
+  macroId: string,
+  patch: Partial<Omit<ClinicalMacro, "id" | "isBuiltIn">>
+): ClinicalMacro | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(CUSTOM_MACROS_STORAGE_KEY);
+    if (!raw) return null;
+    const existing: ClinicalMacro[] = JSON.parse(raw);
+    const index = existing.findIndex((m) => m.id === macroId);
+    if (index === -1) return null;
+
+    const updatedMacro: ClinicalMacro = {
+      ...existing[index],
+      ...patch,
+      code: patch.code ? patch.code.trim().toUpperCase() : existing[index].code,
+      description: patch.description !== undefined ? patch.description.trim() : existing[index].description,
+    };
+    existing[index] = updatedMacro;
+    localStorage.setItem(CUSTOM_MACROS_STORAGE_KEY, JSON.stringify(existing));
+    return updatedMacro;
+  } catch (e) {
+    console.error("Failed to update custom macro:", e);
+    return null;
+  }
 }
 
 export function deleteCustomClinicalMacro(macroId: string): void {

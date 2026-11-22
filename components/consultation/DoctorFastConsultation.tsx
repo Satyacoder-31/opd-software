@@ -68,6 +68,7 @@ import type {
   Vitals,
 } from "@/lib/types";
 import { MacroTextModal } from "@/components/consultation/MacroTextModal";
+import type { ClinicalMacroCategory } from "@/lib/clinical-macros";
 import { CustomTemplatesModal } from "@/components/consultation/CustomTemplatesModal";
 
 export type QuickTag = {
@@ -375,8 +376,10 @@ export function DoctorFastConsultation({
 
   // Macro Text Modal State
   const [isMacroModalOpen, setIsMacroModalOpen] = useState(false);
-  const [macroCategory, setMacroCategory] = useState<"complaints" | "examination" | "advice" | "plan" | "all">("all");
-  const [macroTargetField, setMacroTargetField] = useState<"complaints" | "history" | "examination" | "advice" | "plan">("complaints");
+  const [macroCategory, setMacroCategory] = useState<ClinicalMacroCategory>("all");
+  const [macroTargetField, setMacroTargetField] = useState<
+    "complaints" | "history" | "examination" | "diagnosis" | "investigations" | "procedures" | "currentMeds" | "advice" | "plan"
+  >("complaints");
 
   // Custom Templates Modal State
   const [isTemplatesModalOpen, setIsTemplatesModalOpen] = useState(false);
@@ -561,12 +564,37 @@ export function DoctorFastConsultation({
 
   // Macro Text opener
   const handleOpenMacro = (
-    field: "complaints" | "history" | "examination" | "advice" | "plan",
-    cat: "complaints" | "examination" | "advice" | "plan" | "all"
+    field: "complaints" | "history" | "examination" | "diagnosis" | "investigations" | "procedures" | "currentMeds" | "advice" | "plan",
+    cat: ClinicalMacroCategory
   ) => {
     setMacroTargetField(field);
     setMacroCategory(cat);
     setIsMacroModalOpen(true);
+  };
+
+  const getCurrentTargetFieldText = (): string => {
+    switch (macroTargetField) {
+      case "complaints":
+        return clinical.chiefComplaint ?? "";
+      case "history":
+        return ((clinical.patientHistory as any)?.presentIllness as string) ?? "";
+      case "examination":
+        return clinical.examination?.jointsAndParts ?? "";
+      case "diagnosis":
+        return clinical.diagnosis ?? "";
+      case "investigations":
+        return clinical.investigationResults?.imaging ?? "";
+      case "procedures":
+        return ((clinical as any).proceduresPerformed as string) ?? "";
+      case "currentMeds":
+        return ((clinical as any).currentMedications as string) ?? "";
+      case "advice":
+        return advice ?? "";
+      case "plan":
+        return currentPlanDetails ?? "";
+      default:
+        return "";
+    }
   };
 
   // Macro Text handler
@@ -577,11 +605,13 @@ export function DoctorFastConsultation({
       const next = current ? `${current}\n${text}` : text;
       onClinicalChange({ ...clinical, chiefComplaint: next });
     } else if (macroTargetField === "history") {
+      const current = ((clinical.patientHistory as any)?.presentIllness as string)?.trim() ?? "";
+      const next = current ? `${current}\n${text}` : text;
       onClinicalChange({
         ...clinical,
         patientHistory: {
           ...(clinical.patientHistory ?? {}),
-          presentIllness: text,
+          presentIllness: next,
         } as any,
       });
     } else if (macroTargetField === "examination") {
@@ -594,6 +624,34 @@ export function DoctorFastConsultation({
           jointsAndParts: next,
         },
       });
+    } else if (macroTargetField === "diagnosis") {
+      const current = clinical.diagnosis?.trim() ?? "";
+      const next = current ? `${current}\n${text}` : text;
+      onClinicalChange({ ...clinical, diagnosis: next });
+      // If macro contains discrete items, also toggle them into structured diagnosis list
+      text.split("\n").map((l) => l.replace(/^•\s*/, "").trim()).filter(Boolean).forEach((d) => {
+        if (!selectedDiagnosesList.includes(d)) {
+          handleToggleDiagnosis(d);
+        }
+      });
+    } else if (macroTargetField === "investigations") {
+      const current = clinical.investigationResults?.imaging?.trim() ?? "";
+      const next = current ? `${current}\n${text}` : text;
+      onClinicalChange({
+        ...clinical,
+        investigationResults: {
+          ...(clinical.investigationResults ?? {}),
+          imaging: next,
+        },
+      });
+    } else if (macroTargetField === "procedures") {
+      const current = ((clinical as any).proceduresPerformed as string)?.trim() ?? "";
+      const next = current ? `${current}\n${text}` : text;
+      onClinicalChange({ ...clinical, proceduresPerformed: next } as any);
+    } else if (macroTargetField === "currentMeds") {
+      const current = ((clinical as any).currentMedications as string)?.trim() ?? "";
+      const next = current ? `${current}\n${text}` : text;
+      onClinicalChange({ ...clinical, currentMedications: next } as any);
     } else if (macroTargetField === "advice") {
       const current = advice?.trim() ?? "";
       const next = current ? `${current}\n${text}` : text;
@@ -1022,8 +1080,40 @@ export function DoctorFastConsultation({
   }
 
   function handleRemoveMedicineRow(index: number) {
-    const next = medicines.filter((_, i) => i !== index);
-    onMedicinesChange(next.length > 0 ? next : [emptyMedicine()]);
+    const clean = medicines.filter((m) => m.name && m.name.trim().length > 0);
+    const next = clean.filter((_, i) => i !== index);
+    onMedicinesChange(next);
+  }
+
+  function handleEditMedicineRow(index: number) {
+    const clean = medicines.filter((m) => m.name && m.name.trim().length > 0);
+    const target = clean[index];
+    if (!target) return;
+    setNewMedName(target.name || "");
+    if (target.dosage) {
+      const parts = target.dosage.split(" ");
+      setNewMedDose(parts[0] || "1");
+      if (parts[1]) setNewMedUnit(parts[1]);
+    }
+    if (target.frequency) setNewMedFreq(target.frequency);
+    if (target.duration) {
+      const parts = target.duration.split(" ");
+      setNewMedDuration(parts[0] || "5");
+      if (parts[1]) setNewMedDurationUnit(parts[1]);
+    }
+    if (target.route) setNewMedRoute(target.route);
+    if (target.instructions) {
+      const parts = target.instructions.split("; ");
+      if (parts.length > 1) {
+        setNewMedMeal(parts[0]);
+        setNewMedComments(parts.slice(1).join("; "));
+      } else {
+        setNewMedComments(target.instructions);
+      }
+    }
+    // Remove from the list so adding re-inserts the updated medicine
+    const next = clean.filter((_, i) => i !== index);
+    onMedicinesChange(next);
   }
 
   function handleSelectDrugSuggestion(index: number, suggestion: DrugSuggestion) {
@@ -1040,7 +1130,8 @@ export function DoctorFastConsultation({
 
   // Add medicine from the dedicated Apollo-style form
   function handleAddFromApolloForm() {
-    if (!newMedName.trim()) return;
+    const trimmed = newMedName.trim();
+    if (!trimmed) return;
 
     // Build frequency string from M, A, E, N or dropdown
     let freqStr = newMedFreq;
@@ -1050,16 +1141,17 @@ export function DoctorFastConsultation({
     }
 
     const newMed: Medicine = {
-      name: newMedName.trim(),
+      name: trimmed,
       dosage: `${newMedDose} ${newMedUnit}`,
-      route: newMedRoute,
+      route: newMedRoute || "Oral",
       frequency: freqStr,
       duration: `${newMedDuration} ${newMedDurationUnit}`,
       instructions: newMedComments.trim() ? `${newMedMeal}; ${newMedComments.trim()}` : newMedMeal,
     };
 
     rememberRecentMedicine(newMed.name);
-    onMedicinesChange([...medicines, newMed]);
+    const clean = medicines.filter((m) => m.name && m.name.trim().length > 0);
+    onMedicinesChange([...clean, newMed]);
     setNewMedName("");
     setNewMedComments("");
   }
@@ -1353,15 +1445,7 @@ export function DoctorFastConsultation({
               <span>Macro Text</span>
             </button>
 
-            {/* Suggestions Trigger */}
-            <button
-              type="button"
-              onClick={() => setSymptomsMenuOpen((v) => !v)}
-              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
-            >
-              <Icon icon={faWandMagicSparkles} className="size-2.5 text-amber-600" />
-              <span>Suggestions ({complaintsOptions.length})</span>
-            </button>
+
 
             {clinical.chiefComplaint?.trim() && (
               <button
@@ -1477,6 +1561,15 @@ export function DoctorFastConsultation({
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleOpenMacro("currentMeds", "advice")}
+              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
+            >
+              <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
+              <span>Macro Text</span>
+            </button>
+
             {((clinical as any).currentMedications?.trim()) && (
               <button
                 type="button"
@@ -1627,6 +1720,15 @@ export function DoctorFastConsultation({
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleOpenMacro("diagnosis", "diagnosis")}
+              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
+            >
+              <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
+              <span>Macro Text</span>
+            </button>
+
             {clinical.diagnosis?.trim() && (
               <button
                 type="button"
@@ -1833,6 +1935,15 @@ export function DoctorFastConsultation({
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleOpenMacro("investigations", "investigations")}
+              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
+            >
+              <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
+              <span>Macro Text</span>
+            </button>
+
             {investigationText.trim() && (
               <button
                 type="button"
@@ -1953,66 +2064,15 @@ export function DoctorFastConsultation({
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setInvMenuOpen((v) => !v)}
-                className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
-                title="View standard laboratory & imaging orders"
-              >
-                <Icon icon={faWandMagicSparkles} className="size-2.5 text-teal-600" />
-                <span>Suggestions ({FAST_INVESTIGATION_CHIPS.length})</span>
-                <Icon icon={faChevronDown} className="size-2 text-slate-400" />
-              </button>
-
-              {invMenuOpen && (
-                <div className="absolute right-0 top-full mt-1.5 w-80 sm:w-96 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl z-30 p-2.5 space-y-2 animate-in fade-in zoom-in-95 duration-100">
-                  <div className="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-slate-800">
-                    <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                      Standard Laboratory & Imaging Tests
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setInvMenuOpen(false)}
-                      className="text-slate-400 hover:text-slate-700"
-                    >
-                      <Icon icon={faXmark} className="size-3" />
-                    </button>
-                  </div>
-                  <div className="max-h-56 overflow-y-auto space-y-1">
-                    {FAST_INVESTIGATION_CHIPS.map((chip) => {
-                      const current = clinical.investigationResults?.imaging || "";
-                      const isSelected = current.includes(chip.text);
-                      return (
-                        <div
-                          key={chip.label}
-                          onClick={() => {
-                            const next = isSelected
-                              ? current.replace(new RegExp(`\\n?•?\\s*${escapeRegex(chip.text)}`, "g"), "").trim()
-                              : current ? `${current}\n• ${chip.text}` : `• ${chip.text}`;
-                            onClinicalChange({
-                              ...clinical,
-                              investigationResults: {
-                                ...(clinical.investigationResults ?? {}),
-                                imaging: next,
-                              },
-                            });
-                          }}
-                          className={`p-1.5 rounded-lg text-xs cursor-pointer flex items-center justify-between ${
-                            isSelected
-                              ? "bg-teal-50 dark:bg-teal-950/60 text-teal-900 dark:text-teal-200 font-bold border border-teal-200"
-                              : "hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
-                          }`}
-                        >
-                          <span>{chip.text}</span>
-                          {isSelected && <Icon icon={faCheck} className="size-2.5 text-teal-600" />}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
+            {/* Macro Text Button */}
+            <button
+              type="button"
+              onClick={() => handleOpenMacro("investigations", "investigations")}
+              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
+            >
+              <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
+              <span>Macro Text</span>
+            </button>
 
             {clinical.investigationResults?.imaging?.trim() && (
               <button
@@ -2079,172 +2139,17 @@ export function DoctorFastConsultation({
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Suggestions Trigger & Dropdown */}
-            <div className="relative" ref={plasterMenuRef}>
-              <button
-                type="button"
-                onClick={() => setPlasterMenuOpen((v) => !v)}
-                className="inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-bold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-slate-600 cursor-pointer shadow-2xs"
-                title="View popular orthopedic appliances & bandages or add custom suggestions"
-              >
-                <Icon icon={faWandMagicSparkles} className="size-2.5 text-indigo-600" />
-                <span>Suggestions ({plasterOptions.length})</span>
-                <Icon icon={faChevronDown} className="size-2 text-slate-400" />
-              </button>
+            {/* Macro Text Button */}
+            <button
+              type="button"
+              onClick={() => handleOpenMacro("procedures", "procedures")}
+              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
+            >
+              <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
+              <span>Macro Text</span>
+            </button>
 
-              {plasterMenuOpen && (
-                <div className="absolute right-0 top-full mt-1.5 w-80 sm:w-96 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl z-30 p-3 space-y-2.5 animate-in fade-in zoom-in-95 duration-100">
-                  <div className="flex items-center justify-between pb-1.5 border-b border-slate-100 dark:border-slate-800">
-                    <span className="text-xs font-bold text-slate-900 dark:text-white">
-                      Popular Appliances & Bandages
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setPlasterMenuOpen(false)}
-                      className="text-slate-400 hover:text-slate-700 p-0.5"
-                    >
-                      <Icon icon={faXmark} className="size-3" />
-                    </button>
-                  </div>
 
-                  {/* Search box */}
-                  <div className="relative">
-                    <input
-                      type="text"
-                      value={plasterSearch}
-                      onChange={(e) => setPlasterSearch(e.target.value)}
-                      placeholder="Search appliance or bandage..."
-                      className="w-full h-7 pl-2.5 pr-7 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                    />
-                    <Icon icon={faMagnifyingGlass} className="absolute right-2 top-1/2 -translate-y-1/2 size-2.5 text-slate-400 pointer-events-none" />
-                  </div>
-
-                  {/* Scrollable list */}
-                  <div className="max-h-52 overflow-y-auto space-y-1 pr-1">
-                    {filteredPlasterOptions.map((opt) => {
-                      const details = getPlasterPresetDetails(opt);
-                      const isApplied = plasterOrBandages.some(
-                        (it) => it.name.toLowerCase() === opt.toLowerCase()
-                      );
-                      const isFav = isPlasterFavorite(opt);
-                      const isCust = isPlasterCustom(opt);
-
-                      return (
-                        <div
-                          key={opt}
-                          className={`flex items-center justify-between gap-1.5 p-2 rounded-lg text-xs transition-colors ${
-                            isApplied
-                              ? "bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 font-bold text-indigo-900 dark:text-indigo-200"
-                              : "hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
-                          }`}
-                        >
-                          <div
-                            className="flex-1 cursor-pointer"
-                            onClick={() => {
-                              if (isApplied) {
-                                const target = plasterOrBandages.find(
-                                  (it) => it.name.toLowerCase() === opt.toLowerCase()
-                                );
-                                if (target) handleRemovePlasterItem(target.id);
-                              } else {
-                                handleAddPlasterItem({
-                                  name: opt,
-                                  site: details.site,
-                                  duration: details.duration,
-                                  instructions: details.instructions,
-                                });
-                              }
-                            }}
-                          >
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-semibold">{opt}</span>
-                              {isApplied && (
-                                <span className="text-[10px] rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 px-1 font-bold">
-                                  Applied
-                                </span>
-                              )}
-                            </div>
-                            <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                              {details.site} · {details.duration} · {details.instructions}
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => togglePlasterFavorite(opt)}
-                              className={`p-1 cursor-pointer ${isFav ? "text-amber-500" : "text-slate-300 hover:text-amber-400"}`}
-                              title={isFav ? "Favorited" : "Mark as favorite"}
-                            >
-                              <Icon icon={faStar} className="size-2.5" />
-                            </button>
-                            {isCust && (
-                              <button
-                                type="button"
-                                onClick={() => removeCustomPlaster(opt)}
-                                className="p-1 text-slate-300 hover:text-rose-500 cursor-pointer"
-                                title="Delete custom suggestion"
-                              >
-                                <Icon icon={faTrashCan} className="size-2.5" />
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Add New Custom Suggestion */}
-                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                      + Add New Application Suggestion
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <input
-                        type="text"
-                        value={newPlasterSuggestionInput}
-                        onChange={(e) => setNewPlasterSuggestionInput(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" && newPlasterSuggestionInput.trim()) {
-                            e.preventDefault();
-                            addCustomPlaster(newPlasterSuggestionInput.trim());
-                            handleAddPlasterItem({
-                              name: newPlasterSuggestionInput.trim(),
-                              site: "Affected Joint",
-                              duration: "2 weeks",
-                              instructions: "As advised by doctor",
-                            });
-                            setNewPlasterSuggestionInput("");
-                          }
-                        }}
-                        placeholder="Appliance or bandage name..."
-                        className="flex-1 h-7 px-2 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium"
-                      />
-                      <Button
-                        type="button"
-                        size="sm"
-                        onClick={() => {
-                          if (newPlasterSuggestionInput.trim()) {
-                            addCustomPlaster(newPlasterSuggestionInput.trim());
-                            handleAddPlasterItem({
-                              name: newPlasterSuggestionInput.trim(),
-                              site: "Affected Joint",
-                              duration: "2 weeks",
-                              instructions: "As advised by doctor",
-                            });
-                            setNewPlasterSuggestionInput("");
-                          }
-                        }}
-                        disabled={!newPlasterSuggestionInput.trim()}
-                        className="h-7 px-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs"
-                      >
-                        Save
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
 
             {(plasterOrBandages.length > 0 || plasterAdvice?.trim()) && (
               <button
@@ -3027,14 +2932,24 @@ export function DoctorFastConsultation({
                               </button>
                             </td>
                             <td className="py-3 px-3 text-right align-top">
-                              <button
-                                type="button"
-                                onClick={() => handleRemoveMedicineRow(idx)}
-                                className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer"
-                                title="Remove medicine"
-                              >
-                                <Icon icon={faTrashCan} className="size-3" />
-                              </button>
+                              <div className="flex items-center justify-end gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => handleEditMedicineRow(idx)}
+                                  className="p-1 text-slate-400 hover:text-indigo-600 cursor-pointer"
+                                  title="Edit medicine"
+                                >
+                                  <Icon icon={faPen} className="size-3" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveMedicineRow(idx)}
+                                  className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer"
+                                  title="Remove medicine"
+                                >
+                                  <Icon icon={faTrashCan} className="size-3" />
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         );
@@ -3057,13 +2972,34 @@ export function DoctorFastConsultation({
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => toggleSection("procedures")}
-            className="text-slate-400 hover:text-slate-700 p-1"
-          >
-            <Icon icon={collapsedSections.procedures ? faChevronDown : faChevronUp} className="size-3" />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleOpenMacro("procedures", "procedures")}
+              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
+            >
+              <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
+              <span>Macro Text</span>
+            </button>
+
+            {Boolean(((clinical as any).proceduresPerformed as string)?.trim()) && (
+              <button
+                type="button"
+                onClick={() => onClinicalChange({ ...clinical, proceduresPerformed: "" } as any)}
+                className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
+              >
+                Clear
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => toggleSection("procedures")}
+              className="text-slate-400 hover:text-slate-700 p-1"
+            >
+              <Icon icon={collapsedSections.procedures ? faChevronDown : faChevronUp} className="size-3" />
+            </button>
+          </div>
         </div>
 
         {!collapsedSections.procedures && (
@@ -3343,6 +3279,7 @@ export function DoctorFastConsultation({
       <MacroTextModal
         isOpen={isMacroModalOpen}
         category={macroCategory}
+        currentFieldText={getCurrentTargetFieldText()}
         onClose={() => setIsMacroModalOpen(false)}
         onSelectMacro={handleInsertMacroText}
       />

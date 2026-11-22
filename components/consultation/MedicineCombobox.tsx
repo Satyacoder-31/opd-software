@@ -149,7 +149,7 @@ export function MedicineCombobox({
 
   const browseItems = useMemo(() => {
     if (query) {
-      return catalogMatches.map((suggestion) => ({
+      const items = catalogMatches.map((suggestion) => ({
         id: suggestion.id,
         name: suggestion.name,
         badge:
@@ -160,6 +160,27 @@ export function MedicineCombobox({
             : "Common",
         suggestion,
       }));
+
+      const hasExactMatch = items.some(
+        (it) => normalizeDrugName(it.name) === normalizeDrugName(query)
+      );
+
+      if (!hasExactMatch) {
+        items.unshift({
+          id: `custom-query-${query}`,
+          name: query,
+          badge: "Use Typed",
+          suggestion: {
+            id: `custom-${Date.now()}`,
+            name: query,
+            source: "clinic" as const,
+            usageCount: 0,
+            defaults: {},
+          },
+        });
+      }
+
+      return items;
     }
 
     const favoriteItems: BrowseItem[] = favorites.map((item, index) => ({
@@ -232,9 +253,19 @@ export function MedicineCombobox({
       return;
     }
 
-    if (event.key === "Enter" && open && browseItems[activeIndex]) {
+    if (event.key === "Enter") {
       event.preventDefault();
-      commitSelection(browseItems[activeIndex].suggestion);
+      if (open && browseItems[activeIndex]) {
+        commitSelection(browseItems[activeIndex].suggestion);
+      } else if (value.trim()) {
+        commitSelection({
+          id: `custom-${Date.now()}`,
+          name: value.trim(),
+          source: "clinic" as const,
+          usageCount: 0,
+          defaults: {},
+        });
+      }
       return;
     }
 
@@ -250,33 +281,8 @@ export function MedicineCombobox({
   const starred = isFavoriteMedicine(value, favorites);
 
   return (
-    <Field>
-      <div className="flex items-center justify-between gap-2">
-        <FieldLabel htmlFor={inputId}>Medicine</FieldLabel>
-        <button
-          type="button"
-          className={cn(
-            "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-            starred
-              ? "text-amber-700"
-              : "text-muted-foreground hover:text-ink",
-            !value.trim() && "invisible"
-          )}
-          aria-label={starred ? "Remove from favorites" : "Add to favorites"}
-          aria-pressed={starred}
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={handleToggleFavorite}
-        >
-          <Icon
-            icon={faStar}
-            className="size-3.5"
-            aria-hidden
-          />
-          {starred ? "Favorited" : "Favorite"}
-        </button>
-      </div>
-      <div className={cn("relative", open && "z-50")}>
+    <div className={cn("relative", open && "z-50")}>
+      <div className="relative flex items-center">
         <Input
           id={inputId}
           name={name}
@@ -286,17 +292,42 @@ export function MedicineCombobox({
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
-          onBlur={() => setOpen(false)}
+          onBlur={() => {
+            setTimeout(() => setOpen(false), 200);
+          }}
           onKeyDown={handleKeyDown}
-          placeholder="Search catalog, favorites, or type a name"
+          placeholder="Search catalog, favorites, or type a medicine name..."
           autoComplete="off"
           role="combobox"
           aria-autocomplete="list"
           aria-expanded={open}
           aria-controls={listboxId}
           aria-activedescendant={activeOptionId}
-          className="h-11"
+          className="h-8 pr-16 text-xs font-semibold text-slate-900 dark:text-white"
         />
+        {value.trim() ? (
+          <button
+            type="button"
+            className={cn(
+              "absolute right-1.5 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold transition-colors cursor-pointer",
+              starred
+                ? "bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300"
+                : "text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+            )}
+            aria-label={starred ? "Remove from favorites" : "Add to favorites"}
+            aria-pressed={starred}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={handleToggleFavorite}
+          >
+            <Icon
+              icon={faStar}
+              className={cn("size-2.5", starred && "fill-amber-500 text-amber-500")}
+              aria-hidden
+            />
+            <span>{starred ? "Saved" : "Star"}</span>
+          </button>
+        ) : null}
+      </div>
 
         {open && (
           <div
@@ -367,6 +398,5 @@ export function MedicineCombobox({
           </div>
         )}
       </div>
-    </Field>
   );
 }

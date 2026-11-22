@@ -9,18 +9,23 @@ import {
   faMagnifyingGlass,
   faCheck,
   faFileLines,
+  faPen,
+  faFloppyDisk,
 } from "@fortawesome/free-solid-svg-icons";
 import {
   type ClinicalMacro,
+  type ClinicalMacroCategory,
   loadAllClinicalMacros,
   saveCustomClinicalMacro,
+  updateCustomClinicalMacro,
   deleteCustomClinicalMacro,
 } from "@/lib/clinical-macros";
 import { Button } from "@/components/ui/Button";
 
 export type MacroTextModalProps = {
   isOpen: boolean;
-  category?: "complaints" | "examination" | "advice" | "plan" | "all";
+  category?: ClinicalMacroCategory;
+  currentFieldText?: string;
   onClose: () => void;
   onSelectMacro: (description: string) => void;
 };
@@ -28,25 +33,35 @@ export type MacroTextModalProps = {
 export function MacroTextModal({
   isOpen,
   category = "all",
+  currentFieldText = "",
   onClose,
   onSelectMacro,
 }: MacroTextModalProps) {
   const [macros, setMacros] = useState<ClinicalMacro[]>([]);
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [activeCategory, setActiveCategory] = useState<string>(category);
-  const [isAddingNew, setIsAddingNew] = useState(false);
-  const [newCode, setNewCode] = useState("");
-  const [newDescription, setNewDescription] = useState("");
-  const [newCategory, setNewCategory] = useState<"complaints" | "examination" | "advice" | "plan">("advice");
+  const [selectedText, setSelectedText] = useState<string>("");
+  const [activeCategory, setActiveCategory] = useState<ClinicalMacroCategory>(category);
+
+  // Add / Edit Form State
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingMacroId, setEditingMacroId] = useState<string | null>(null);
+  const [formCode, setFormCode] = useState("");
+  const [formCategory, setFormCategory] = useState<ClinicalMacroCategory>("advice");
+  const [formDescription, setFormDescription] = useState("");
+  const [saveSuccessMsg, setSaveSuccessMsg] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen) {
-      setMacros(loadAllClinicalMacros());
+      const all = loadAllClinicalMacros();
+      setMacros(all);
       setActiveCategory(category);
       setSelectedId(null);
-      setIsAddingNew(false);
+      setSelectedText("");
+      setIsFormOpen(false);
+      setEditingMacroId(null);
       setSearch("");
+      setSaveSuccessMsg(null);
     }
   }, [isOpen, category]);
 
@@ -66,35 +81,98 @@ export function MacroTextModal({
 
   if (!isOpen) return null;
 
+  const handleSelectMacroItem = (macro: ClinicalMacro) => {
+    setSelectedId(macro.id);
+    setSelectedText(macro.description);
+  };
+
   const handleApply = () => {
-    const selected = macros.find((m) => m.id === selectedId);
-    if (selected) {
-      onSelectMacro(selected.description);
+    const textToInsert = selectedText.trim();
+    if (textToInsert) {
+      onSelectMacro(textToInsert);
       onClose();
     }
   };
 
-  const handleCreate = (e: React.FormEvent) => {
+  const handleOpenAddForm = () => {
+    setEditingMacroId(null);
+    setFormCode("");
+    setFormCategory(activeCategory === "all" ? "advice" : activeCategory);
+    setFormDescription(currentFieldText.trim() || "");
+    setIsFormOpen(true);
+  };
+
+  const handleOpenEditForm = (macro: ClinicalMacro, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setEditingMacroId(macro.id);
+    setFormCode(macro.code);
+    setFormCategory(macro.category);
+    setFormDescription(macro.description);
+    setIsFormOpen(true);
+  };
+
+  const handleSaveForm = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newCode.trim() || !newDescription.trim()) return;
-    const created = saveCustomClinicalMacro({
-      code: newCode,
-      category: newCategory,
-      description: newDescription,
-    });
-    setMacros((prev) => [created, ...prev]);
-    setSelectedId(created.id);
-    setIsAddingNew(false);
-    setNewCode("");
-    setNewDescription("");
+    if (!formCode.trim() || !formDescription.trim()) return;
+
+    if (editingMacroId) {
+      const updated = updateCustomClinicalMacro(editingMacroId, {
+        code: formCode,
+        category: formCategory,
+        description: formDescription,
+      });
+      if (updated) {
+        setMacros((prev) => prev.map((m) => (m.id === editingMacroId ? updated : m)));
+        if (selectedId === editingMacroId) {
+          setSelectedText(updated.description);
+        }
+        setSaveSuccessMsg(`Updated macro "${updated.code}"`);
+      }
+    } else {
+      const created = saveCustomClinicalMacro({
+        code: formCode,
+        category: formCategory,
+        description: formDescription,
+      });
+      setMacros((prev) => [created, ...prev]);
+      setSelectedId(created.id);
+      setSelectedText(created.description);
+      setSaveSuccessMsg(`Created new macro "${created.code}"`);
+    }
+
+    setIsFormOpen(false);
+    setEditingMacroId(null);
+    setFormCode("");
+    setFormDescription("");
+    setTimeout(() => setSaveSuccessMsg(null), 3500);
   };
 
   const handleDelete = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
     deleteCustomClinicalMacro(id);
     setMacros((prev) => prev.filter((m) => m.id !== id));
-    if (selectedId === id) setSelectedId(null);
+    if (selectedId === id) {
+      setSelectedId(null);
+      setSelectedText("");
+    }
   };
+
+  const handleSaveTextChangesToCustomMacro = () => {
+    if (!selectedId) return;
+    const currentMacro = macros.find((m) => m.id === selectedId);
+    if (!currentMacro || currentMacro.isBuiltIn) return;
+
+    const updated = updateCustomClinicalMacro(selectedId, {
+      description: selectedText,
+    });
+    if (updated) {
+      setMacros((prev) => prev.map((m) => (m.id === selectedId ? updated : m)));
+      setSaveSuccessMsg(`Saved edits to custom macro "${updated.code}"`);
+      setTimeout(() => setSaveSuccessMsg(null), 3000);
+    }
+  };
+
+  const selectedMacroObj = macros.find((m) => m.id === selectedId);
 
   return (
     <div
@@ -103,7 +181,7 @@ export function MacroTextModal({
       aria-labelledby="macro-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200"
     >
-      <div className="relative flex flex-col w-full max-w-4xl max-h-[88vh] bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div className="relative flex flex-col w-full max-w-4xl max-h-[90vh] bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
         {/* HEADER (Exact Apollo SOM EMR Style) */}
         <div className="flex items-center justify-between px-6 py-3.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
           <div className="flex items-center gap-2.5">
@@ -115,7 +193,7 @@ export function MacroTextModal({
                 Macro Text
               </h2>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Select clinical macro text to insert directly into consultation records
+                Select, add, or edit clinical macro templates to insert directly into consultation records
               </p>
             </div>
           </div>
@@ -132,12 +210,15 @@ export function MacroTextModal({
         {/* SUB-HEADER: TABS & SEARCH */}
         <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-2.5 bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800">
           {/* Category Tabs */}
-          <div className="flex items-center gap-1 bg-white dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs">
+          <div className="flex items-center gap-1 bg-white dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs overflow-x-auto scrollbar-none">
             {(
               [
-                { id: "all", label: "All Macros" },
+                { id: "all", label: "All" },
                 { id: "examination", label: "Examination" },
                 { id: "complaints", label: "Complaints" },
+                { id: "diagnosis", label: "Diagnosis" },
+                { id: "investigations", label: "Investigations" },
+                { id: "procedures", label: "Procedures" },
                 { id: "advice", label: "Advice" },
                 { id: "plan", label: "Plan" },
               ] as const
@@ -145,8 +226,8 @@ export function MacroTextModal({
               <button
                 key={cat.id}
                 type="button"
-                onClick={() => setActiveCategory(cat.id)}
-                className={`px-3 py-1 rounded-md font-semibold transition-all cursor-pointer ${
+                onClick={() => setActiveCategory(cat.id as any)}
+                className={`px-2.5 py-1 rounded font-semibold transition-all cursor-pointer text-xs whitespace-nowrap ${
                   activeCategory === cat.id
                     ? "bg-indigo-600 text-white shadow-2xs"
                     : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
@@ -173,36 +254,55 @@ export function MacroTextModal({
           </div>
         </div>
 
-        {/* BODY / TABLE (Exact Apollo SOM EMR Macro Modal Columns) */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-50/50 dark:bg-slate-900/40">
-          {isAddingNew && (
+        {/* NOTIFICATION MESSAGE */}
+        {saveSuccessMsg && (
+          <div className="px-6 py-2 bg-emerald-50 dark:bg-emerald-950/60 border-b border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-emerald-800 dark:text-emerald-200 flex items-center justify-between">
+            <span>✓ {saveSuccessMsg}</span>
+            <button
+              type="button"
+              onClick={() => setSaveSuccessMsg(null)}
+              className="text-emerald-600 hover:text-emerald-800 text-xs"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
+        {/* BODY / TABLE */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-50/50 dark:bg-slate-900/40 space-y-4">
+          {/* ADD / EDIT MACRO FORM */}
+          {isFormOpen && (
             <form
-              onSubmit={handleCreate}
-              className="mb-4 p-4 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/50 dark:bg-indigo-950/20 space-y-3"
+              onSubmit={handleSaveForm}
+              className="p-4 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/60 dark:bg-indigo-950/30 space-y-3 shadow-xs animate-in fade-in duration-150"
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-indigo-900 dark:text-indigo-300">
-                  + Add New Custom Macro
+                  {editingMacroId ? "✏️ Edit Custom Macro" : "+ Add New Custom Macro"}
                 </span>
                 <button
                   type="button"
-                  onClick={() => setIsAddingNew(false)}
+                  onClick={() => {
+                    setIsFormOpen(false);
+                    setEditingMacroId(null);
+                  }}
                   className="text-xs text-slate-500 hover:text-slate-800"
                 >
                   Cancel
                 </button>
               </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                   <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 block mb-1">
-                    Macro Code (KNEE, LUMBAR, GOUT DIET)
+                    Macro Code (e.g. KNEE OA, LUMBAR SPASM, GOUT DIET)
                   </label>
                   <input
                     type="text"
                     required
-                    value={newCode}
-                    onChange={(e) => setNewCode(e.target.value)}
-                    placeholder="ANKLE SPRAIN RICE"
+                    value={formCode}
+                    onChange={(e) => setFormCode(e.target.value)}
+                    placeholder="e.g. LUMBAR SPONDYLOSIS"
                     className="w-full h-8 px-2.5 text-xs font-mono font-bold uppercase rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   />
                 </div>
@@ -211,50 +311,67 @@ export function MacroTextModal({
                     Section Category
                   </label>
                   <select
-                    value={newCategory}
-                    onChange={(e) => setNewCategory(e.target.value as any)}
-                    className="w-full h-8 px-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    value={formCategory}
+                    onChange={(e) => setFormCategory(e.target.value as any)}
+                    className="w-full h-8 px-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 font-medium"
                   >
                     <option value="advice">Advice</option>
                     <option value="examination">Examination</option>
                     <option value="complaints">Complaints</option>
+                    <option value="diagnosis">Diagnosis</option>
+                    <option value="investigations">Investigations</option>
+                    <option value="procedures">Procedures</option>
                     <option value="plan">Plan</option>
                   </select>
                 </div>
               </div>
+
               <div>
-                <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 block mb-1">
-                  Full Description Text (Will be inserted into consultation)
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                    Full Description Text (Inserted into consultation & editable)
+                  </label>
+                  {currentFieldText.trim() && !editingMacroId && (
+                    <button
+                      type="button"
+                      onClick={() => setFormDescription(currentFieldText.trim())}
+                      className="text-[11px] text-indigo-700 dark:text-indigo-400 hover:underline font-semibold"
+                    >
+                      Use text currently typed in consultation
+                    </button>
+                  )}
+                </div>
                 <textarea
                   required
                   rows={3}
-                  value={newDescription}
-                  onChange={(e) => setNewDescription(e.target.value)}
-                  placeholder="Enter the complete medical findings or instructions..."
-                  className="w-full p-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
+                  value={formDescription}
+                  onChange={(e) => setFormDescription(e.target.value)}
+                  placeholder="Enter the complete medical findings, instructions, or template text..."
+                  className="w-full p-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none font-mono"
                 />
               </div>
+
               <div className="flex justify-end gap-2">
                 <Button
                   type="submit"
                   size="sm"
                   className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs h-7 px-3"
                 >
-                  Save Macro
+                  {editingMacroId ? "Update Macro" : "Save Macro"}
                 </Button>
               </div>
             </form>
           )}
 
+          {/* MACRO TABLE */}
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-400 font-bold">
+              <thead className="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-[10px] uppercase tracking-wider text-slate-600 dark:text-slate-400 font-bold">
                 <tr>
-                  <th className="py-2.5 px-3 text-center w-12">Select</th>
-                  <th className="py-2.5 px-3 w-48">Macro Code</th>
-                  <th className="py-2.5 px-4">Description</th>
-                  <th className="py-2.5 px-3 text-right w-16">Action</th>
+                  <th className="py-2 px-3 text-center w-12">Select</th>
+                  <th className="py-2 px-3 w-48">Macro Code</th>
+                  <th className="py-2 px-4">Description Text</th>
+                  <th className="py-2 px-3 text-right w-20">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -270,43 +387,53 @@ export function MacroTextModal({
                     return (
                       <tr
                         key={macro.id}
-                        onClick={() => setSelectedId(macro.id)}
+                        onClick={() => handleSelectMacroItem(macro)}
                         className={`transition-colors cursor-pointer ${
                           isSelected
                             ? "bg-indigo-50/90 dark:bg-indigo-950/40"
                             : "hover:bg-slate-50 dark:hover:bg-slate-800/60"
                         }`}
                       >
-                        <td className="py-3 px-3 text-center">
+                        <td className="py-2.5 px-3 text-center">
                           <input
                             type="radio"
                             name="macro-select"
                             checked={isSelected}
-                            onChange={() => setSelectedId(macro.id)}
+                            onChange={() => handleSelectMacroItem(macro)}
                             className="size-4 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
                           />
                         </td>
-                        <td className="py-3 px-3 align-top">
+                        <td className="py-2.5 px-3 align-top">
                           <div className="font-bold font-mono text-slate-900 dark:text-white">
                             {macro.code}
                           </div>
-                          <span className="inline-block mt-0.5 text-[10px] font-semibold uppercase px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                          <span className="inline-block mt-0.5 text-[9px] font-semibold uppercase px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                             {macro.category}
                           </span>
                         </td>
-                        <td className="py-3 px-4 align-top leading-relaxed text-slate-700 dark:text-slate-200 whitespace-pre-line text-xs font-medium">
+                        <td className="py-2.5 px-4 align-top leading-relaxed text-slate-700 dark:text-slate-200 whitespace-pre-line text-xs font-medium font-mono">
                           {macro.description}
                         </td>
-                        <td className="py-3 px-3 align-top text-right">
+                        <td className="py-2.5 px-3 align-top text-right">
                           {!macro.isBuiltIn && (
-                            <button
-                              type="button"
-                              onClick={(e) => handleDelete(macro.id, e)}
-                              className="p-1 text-slate-400 hover:text-rose-600 transition-colors"
-                              title="Delete custom macro"
-                            >
-                              <Icon icon={faTrashCan} className="size-3" />
-                            </button>
+                            <div className="flex items-center justify-end gap-1">
+                              <button
+                                type="button"
+                                onClick={(e) => handleOpenEditForm(macro, e)}
+                                className="p-1 text-slate-400 hover:text-indigo-600 transition-colors"
+                                title="Edit custom macro definition"
+                              >
+                                <Icon icon={faPen} className="size-2.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={(e) => handleDelete(macro.id, e)}
+                                className="p-1 text-slate-400 hover:text-rose-600 transition-colors"
+                                title="Delete custom macro"
+                              >
+                                <Icon icon={faTrashCan} className="size-2.5" />
+                              </button>
+                            </div>
                           )}
                         </td>
                       </tr>
@@ -316,6 +443,40 @@ export function MacroTextModal({
               </tbody>
             </table>
           </div>
+
+          {/* EDITABLE PREVIEW BOX ON SELECTION (DOCTOR CAN EDIT BEFORE INSERTING) */}
+          {selectedId && (
+            <div className="p-3.5 bg-white dark:bg-slate-800 rounded-xl border border-indigo-200 dark:border-indigo-800 space-y-2 shadow-xs animate-in fade-in duration-150">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                  <Icon icon={faPen} className="size-3 text-indigo-600" />
+                  <span>Review &amp; Edit Selected Text (Before Inserting):</span>
+                </span>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  You can also edit this freely in the consultation field after adding
+                </span>
+              </div>
+              <textarea
+                value={selectedText}
+                onChange={(e) => setSelectedText(e.target.value)}
+                rows={3}
+                className="w-full text-xs font-mono p-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500 leading-relaxed"
+                placeholder="Selected macro text..."
+              />
+              {!selectedMacroObj?.isBuiltIn && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={handleSaveTextChangesToCustomMacro}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                  >
+                    <Icon icon={faFloppyDisk} className="size-2.5" />
+                    <span>Save edits permanently to custom macro &quot;{selectedMacroObj?.code}&quot;</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* FOOTER */}
@@ -324,7 +485,7 @@ export function MacroTextModal({
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => setIsAddingNew((prev) => !prev)}
+            onClick={handleOpenAddForm}
             className="text-xs font-semibold gap-1.5 border-indigo-200 text-indigo-700 dark:border-indigo-800 dark:text-indigo-400 hover:bg-indigo-50"
           >
             <Icon icon={faPlus} className="size-3" />
@@ -345,11 +506,11 @@ export function MacroTextModal({
               type="button"
               size="sm"
               onClick={handleApply}
-              disabled={!selectedId}
+              disabled={!selectedText.trim()}
               className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs gap-1.5 shadow-xs cursor-pointer disabled:opacity-40"
             >
               <Icon icon={faCheck} className="size-3" />
-              <span>Add</span>
+              <span>Insert into Consultation</span>
             </Button>
           </div>
         </div>
