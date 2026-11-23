@@ -47,7 +47,7 @@ export function MacroTextModal({
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingMacroId, setEditingMacroId] = useState<string | null>(null);
   const [formCode, setFormCode] = useState("");
-  const [formCategory, setFormCategory] = useState<ClinicalMacroCategory>("advice");
+  const [formCategory, setFormCategory] = useState<ClinicalMacroCategory>("complaints");
   const [formDescription, setFormDescription] = useState("");
   const [saveSuccessMsg, setSaveSuccessMsg] = useState<string | null>(null);
 
@@ -97,7 +97,7 @@ export function MacroTextModal({
   const handleOpenAddForm = () => {
     setEditingMacroId(null);
     setFormCode("");
-    setFormCategory(activeCategory === "all" ? "advice" : activeCategory);
+    setFormCategory(activeCategory === "all" ? "complaints" : activeCategory);
     setFormDescription(currentFieldText.trim() || "");
     setIsFormOpen(true);
   };
@@ -135,6 +135,7 @@ export function MacroTextModal({
         description: formDescription,
       });
       setMacros((prev) => [created, ...prev]);
+      setActiveCategory(created.category);
       setSelectedId(created.id);
       setSelectedText(created.description);
       setSaveSuccessMsg(`Created new macro "${created.code}"`);
@@ -214,8 +215,10 @@ export function MacroTextModal({
             {(
               [
                 { id: "all", label: "All" },
-                { id: "examination", label: "Examination" },
                 { id: "complaints", label: "Complaints" },
+                { id: "history", label: "History (HOPI)" },
+                { id: "currentMeds", label: "Current Meds" },
+                { id: "examination", label: "Examination" },
                 { id: "diagnosis", label: "Diagnosis" },
                 { id: "investigations", label: "Investigations" },
                 { id: "procedures", label: "Procedures" },
@@ -315,12 +318,14 @@ export function MacroTextModal({
                     onChange={(e) => setFormCategory(e.target.value as any)}
                     className="w-full h-8 px-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 font-medium"
                   >
-                    <option value="advice">Advice</option>
-                    <option value="examination">Examination</option>
                     <option value="complaints">Complaints</option>
+                    <option value="history">History of Present Illness (HOPI)</option>
+                    <option value="currentMeds">Current Medication</option>
+                    <option value="examination">Examination</option>
                     <option value="diagnosis">Diagnosis</option>
                     <option value="investigations">Investigations</option>
                     <option value="procedures">Procedures</option>
+                    <option value="advice">Advice</option>
                     <option value="plan">Plan</option>
                   </select>
                 </div>
@@ -463,18 +468,32 @@ export function MacroTextModal({
                 className="w-full text-xs font-mono p-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500 leading-relaxed"
                 placeholder="Selected macro text..."
               />
-              {!selectedMacroObj?.isBuiltIn && (
-                <div className="flex justify-end">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingMacroId(null);
+                    setFormCode(selectedMacroObj ? `${selectedMacroObj.code} CUSTOM` : "CUSTOM MACRO");
+                    setFormCategory(selectedMacroObj?.category || (activeCategory === "all" ? "complaints" : activeCategory));
+                    setFormDescription(selectedText);
+                    setIsFormOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                >
+                  <Icon icon={faPlus} className="size-2.5" />
+                  <span>Save this edited text as a new reusable macro</span>
+                </button>
+                {!selectedMacroObj?.isBuiltIn && (
                   <button
                     type="button"
                     onClick={handleSaveTextChangesToCustomMacro}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
                   >
                     <Icon icon={faFloppyDisk} className="size-2.5" />
-                    <span>Save edits permanently to custom macro &quot;{selectedMacroObj?.code}&quot;</span>
+                    <span>Update custom macro &quot;{selectedMacroObj?.code}&quot;</span>
                   </button>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           )}
         </div>

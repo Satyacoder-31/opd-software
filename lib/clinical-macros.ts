@@ -1,6 +1,7 @@
 export type ClinicalMacroCategory =
   | "complaints"
   | "history"
+  | "currentMeds"
   | "examination"
   | "diagnosis"
   | "investigations"
@@ -18,79 +19,15 @@ export type ClinicalMacro = {
 };
 
 export const BUILTIN_CLINICAL_MACROS: ClinicalMacro[] = [
-  // --- EXAMINATION MACROS (seen in Apollo SOM EMR video at 00:51, 00:54) ---
-  {
-    id: "macro-lumbar",
-    code: "LUMBAR",
-    category: "examination",
-    description:
-      "LS SPINE: LUMBER LORDOSIS MAINTAINED, ACTIVE SLR POSSIBLE, NO STRETCH PAIN PRESENT, FIG OF 4 FREE & PAINLESS, BACK SPASM ++, NO TENDERNESS, NO DEFORMITY, ROM OF FLEXION, ROTATIONS - PAINLESS AND FREE, EXTENSION IS PAINFUL, ADP WELL FELT, ABLE TO WALKS ON TOES AND HEELS, NO NVD",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-knee",
-    code: "KNEE",
-    category: "examination",
-    description:
-      "KNEE: ACTIVE/SLR POSSIBLE, PAINLESS/CREPITUS PRESENT ON MOV... JOINT LINE TENDERNESS: PRESENT OVER (M/L/B), NO SWELLING, EFFUSION, LAXITY: VARUS/VALGUS, LACHMAN: NEGATIVE, NO INSTABILITY, ADP WELL FELT, NO POPLITEAL REGION FULLNESS, NVL: NVD",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-hip",
-    code: "HIP",
-    category: "examination",
-    description:
-      "HIP BOTH SIDES: ACTIVE SLR PAINLESS & FULL ROM, EXTERNAL ROTATION- PAINLESS AND FREE, NO TROCHANTERIC TENDERNESS, ROM OF HIP FLEXION/EXTENSION- PAINLESS AND FREE, NO DEFORMITY, ADP WELL FELT, ABLE TO STAND ON HEELS AND TOES, NO NVD",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-shoulder",
-    code: "SHOULDER",
-    category: "examination",
-    description:
-      "SHOULDER: ROM - PAINLESS, ELEVATION 160°, INTERNAL ROTATION- RESTRICTED TERMINALLY, NO INSTABILITY, SUBACROMIAL TENDERNESS (+), IMPINGEMENT SIGN NEGATIVE, DELTOID POWER 5/5, DISTAL NV INTACT",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-cervical",
-    code: "CERVICAL",
-    category: "examination",
-    description:
-      "NECK: LORDOSIS MAINTAINED, NO TENDERNESS, SHOULDER MOV: ALSO FREE AND PAINLESS, HAND GRIP: OK NO NVD DISTALLY, PARASPINAL SPASM MILD, SPURLING NEGATIVE",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-carpal-tunnel",
-    code: "CARPAL TUNNEL",
-    category: "examination",
-    description:
-      "CS SPINE: LORDOSIS MAINTAINED, NO SWELLING, NO TENDERNESS, OTHER ROAM PAINLESS AND FREE, HAND GRIP: SYMMETRICAL, MOTOR: OK - BOTH SIDES, SENSATION: LOSS OVER LATERAL 3 AND 1/2 FINGERS, TINEL'S SIGN-POSITIVE, PHALEN'S TEST-POSITIVE, OTHER ROAM: PAINLESS",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-ankle-sprain",
-    code: "ANKLE SPRAIN",
-    category: "examination",
-    description:
-      "ANKLE: ACTIVE/SLR: PAINLESS, LATERAL ANKLE TENDERNESS (+) OVER ATFL, MILD EDEMA/SWELLING, PAIN DURING MOVEMENT, ANTERIOR DRAWER NEGATIVE, EHL/FDL POWER: 5/5, DISTAL PULSES PALPABLE, NO NVD",
-    isBuiltIn: true,
-  },
-
-  // --- COMPLAINTS & HISTORY MACROS (seen in Apollo SOM EMR video at 00:43) ---
+  // =========================================================================
+  // 1. COMPLAINTS MACROS (Patient Symptoms & Duration)
+  // =========================================================================
   {
     id: "macro-lower-back-pain",
-    code: "LOWER BACK PAIN 2026",
+    code: "LOWER BACK PAIN",
     category: "complaints",
     description:
-      "LOWER BACK PAIN WITHOUT RADICULOPATHY TO TBL(L/R) NO NUMBNESS, NO WEAKNESS, NO CLAUDICATION, GETTING UP AFTER SITTING IS DIFFICULT, WHILE TURNING IN BED, MORNING STIFFNESS, ABLE TO WALK FOR... - MRS/BOWEL BLADDER INVOLVEMENT",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-ankle-twist-complaint",
-    code: "ANKLE TWIST INJURY",
-    category: "complaints",
-    description:
-      "Left ankle pain for 4 days; Swelling after twisting injury; Difficulty walking. No open wounds, no history of fever or prior fractures.",
+      "Lower back pain without radiculopathy. Pain aggravated by prolonged sitting, forward bending, and turning in bed. Associated with morning stiffness. No numbness, weakness, or bowel/bladder involvement.",
     isBuiltIn: true,
   },
   {
@@ -98,7 +35,7 @@ export const BUILTIN_CLINICAL_MACROS: ClinicalMacro[] = [
     code: "SCIATICA RADICULOPATHY",
     category: "complaints",
     description:
-      "Lower back pain with radiating shooting pain down posterior thigh and calf for 2 weeks, aggravated by coughing, forward bending, and prolonged sitting.",
+      "Lower back pain with radiating sharp shooting pain down posterior thigh and calf for 2 weeks. Aggravated by coughing, sneezing, and prolonged sitting. Associated with tingling in foot.",
     isBuiltIn: true,
   },
   {
@@ -106,11 +43,445 @@ export const BUILTIN_CLINICAL_MACROS: ClinicalMacro[] = [
     code: "KNEE OA COMPLAINT",
     category: "complaints",
     description:
-      "Bilateral knee joint pain, aggravated by prolonged standing, squatting, and stairs. Morning joint stiffness lasting < 30 minutes, audible crepitus on movement.",
+      "Bilateral knee joint pain, aggravated by prolonged standing, squatting, and climbing stairs. Morning joint stiffness lasting < 30 minutes, with audible joint crepitus on movement.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-ankle-twist-complaint",
+    code: "ANKLE TWIST INJURY",
+    category: "complaints",
+    description:
+      "Left ankle pain and swelling following an inversion twisting injury 4 days ago. Difficulty bearing weight. No open wounds, no history of fever or previous fractures.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-cervical-pain-complaint",
+    code: "CERVICAL NECK PAIN",
+    category: "complaints",
+    description:
+      "Neck pain and stiffness radiating to bilateral upper trapezius for 3 weeks, aggravated by prolonged screen time, looking down, and driving. Occasional occipital tension headache.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-frozen-shoulder-complaint",
+    code: "FROZEN SHOULDER PAIN",
+    category: "complaints",
+    description:
+      "Dull aching pain in shoulder joint with severe nocturnal disturbance when sleeping on affected side. Progressive limitation in overhead reach and dressing.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-heel-pain-complaint",
+    code: "HEEL PAIN / PLANTAR",
+    category: "complaints",
+    description:
+      "Severe sharp plantar heel pain on taking the first few steps out of bed in the morning. Pain eases after mild walking but recurs after prolonged standing or walking on hard floors.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-wrist-thumb-complaint",
+    code: "WRIST & THUMB PAIN",
+    category: "complaints",
+    description:
+      "Pain and swelling over radial styloid and thumb base, aggravated by wringing clothes, grasping objects, and mobile texting. Weakness in grip strength.",
     isBuiltIn: true,
   },
 
-  // --- ADVICE MACROS (seen in Apollo SOM EMR video at 01:35, 01:38) ---
+  // =========================================================================
+  // 2. HISTORY OF PRESENT ILLNESS (HOPI) MACROS
+  // =========================================================================
+  {
+    id: "macro-hopi-insidious-knee-oa",
+    code: "HOPI KNEE OA",
+    category: "history",
+    description:
+      "Gradual onset, progressive mechanical pain in bilateral knee joints over the past 6 months. Aggravated by climbing stairs, squatting, and prolonged walking. Associated with morning stiffness lasting < 20 minutes and joint crepitus. No history of true locked knee, giving way, joint warmth, fever, or prior intra-articular injections.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-hopi-acute-ankle-sprain",
+    code: "HOPI ANKLE SPRAIN",
+    category: "history",
+    description:
+      "Acute onset severe pain and swelling over lateral aspect of ankle following an inversion twisting injury while walking 4 days ago. Immediately unable to bear full weight. No open laceration, no pop heard at time of injury. No previous history of ankle fractures, recurrent sprains, or joint laxity.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-hopi-lumbar-sciatica",
+    code: "HOPI LUMBAR SCIATICA",
+    category: "history",
+    description:
+      "Low back pain began 3 weeks ago following lifting heavy luggage, with progressive radiation down posterior thigh and posterolateral calf to sole of foot. Pain is sharp and lancinating, worsened by forward bending, coughing, and straining. Relieved partially by lying supine with knee flexion. Denies bowel or bladder incontinence, saddle anesthesia, or progressive foot drop.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-hopi-frozen-shoulder",
+    code: "HOPI FROZEN SHOULDER",
+    category: "history",
+    description:
+      "Insidious onset progressive dull aching pain in shoulder since 2 months, worsening steadily with prominent night pain when rolling onto the affected side. Progressive global restriction in active and passive range of motion (abduction, external and internal rotation). No history of major trauma or dislocation. Previous trial of oral analgesics gave only transient relief.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-hopi-cervical-spondylosis",
+    code: "HOPI CERVICAL SPONDYLOSIS",
+    category: "history",
+    description:
+      "Intermittent neck pain and upper trapezius stiffness over past 1 month, exacerbated by prolonged desktop computer work and looking down at smartphone. Radiation to interscapular region without distal arm parasthesia or hand weakness. Partially relieved by rest and warm compression. No history of vertigo, tinnitus, or gait unsteadiness.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-hopi-post-traumatic",
+    code: "HOPI POST-TRAUMATIC FALL",
+    category: "history",
+    description:
+      "History of accidental slip and fall on outstretched hand / direct impact 2 days ago, followed immediately by localized pain, rapid swelling, and guarded limb movement. Ice was applied locally at home with mild relief. No open bone exposure, no loss of consciousness, no other synchronous injuries.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-hopi-chronic-joint-no-trauma",
+    code: "HOPI CHRONIC NON-TRAUMATIC",
+    category: "history",
+    description:
+      "Chronic intermittent joint ache and stiffness over past 1 year without any definitive inciting trauma, fever, rash, or constitutional symptoms. No history of multi-joint swelling, psoriasis, or inflammatory bowel disease. Patient has been self-medicating with occasional OTC analgesics with temporary relief.",
+    isBuiltIn: true,
+  },
+
+  // =========================================================================
+  // 3. CURRENT MEDICATION MACROS
+  // =========================================================================
+  {
+    id: "macro-med-none",
+    code: "NO REGULAR MEDS",
+    category: "currentMeds",
+    description:
+      "Patient is currently not taking any regular prescription medications. No known drug allergies (NKDA).",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-med-hypertension",
+    code: "ON HYPERTENSIVE",
+    category: "currentMeds",
+    description:
+      "Tab Telmisartan 40mg OD in morning. Compliant with treatment. Blood pressure regularly monitored and reported stable.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-med-diabetic",
+    code: "ON DIABETIC MEDS",
+    category: "currentMeds",
+    description:
+      "Tab Metformin 500mg BD after meals. Fasting and post-prandial blood glucose reported under fair control.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-med-htn-dm",
+    code: "ON HTN & DIABETES",
+    category: "currentMeds",
+    description:
+      "Tab Telmisartan 40mg OD (morning); Tab Metformin 500mg BD (after meals). Compliant with daily doses. No recent episodes of hypoglycemia or hypotension.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-med-recent-nsaid",
+    code: "RECENT NSAID USE",
+    category: "currentMeds",
+    description:
+      "Tab Aceclofenac + Paracetamol BD taken for the past 5 days with partial symptom relief; reports mild gastric discomfort / acidity.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-med-calcium-vitd",
+    code: "CALCIUM & VIT D3",
+    category: "currentMeds",
+    description:
+      "Tab Calcium Carbonate 500mg OD post lunch + Cap Vitamin D3 60,000 IU once weekly.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-med-blood-thinner",
+    code: "ON BLOOD THINNER",
+    category: "currentMeds",
+    description:
+      "Tab Ecosprin 75mg OD after lunch for cardiovascular prophylaxis. Prescriber alerted prior to any invasive or interventional procedures.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-med-thyroid",
+    code: "ON THYROID (THYRONORM)",
+    category: "currentMeds",
+    description:
+      "Tab Thyronorm 50mcg OD early morning empty stomach. Annual thyroid profile reported within normal limits.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-med-neuropathic",
+    code: "NEUROPATHIC REGIMEN",
+    category: "currentMeds",
+    description:
+      "Tab Pregabalin 75mg + Methylcobalamin 750mcg once daily at bedtime for radicular neuropathic discomfort.",
+    isBuiltIn: true,
+  },
+
+  // =========================================================================
+  // 4. PHYSICAL EXAMINATION MACROS
+  // =========================================================================
+  {
+    id: "macro-lumbar",
+    code: "LUMBAR SPINE",
+    category: "examination",
+    description:
+      "LS SPINE: LUMBAR LORDOSIS MAINTAINED, ACTIVE SLR POSSIBLE BILATERALLY (80°/80°), NO SCIATIC STRETCH PAIN, FIGURE OF 4 FREE & PAINLESS, PARASPINAL MUSCLE SPASM ++, NO MIDLINE SPINAL TENDERNESS, NO STEP DEFORMITY. ROM: FORWARD FLEXION & ROTATIONS PAINLESS, EXTENSION TERMINALLY PAINFUL. ADP & PTP WELL FELT. ABLE TO WALK ON TOES AND HEELS. NO NEUROLOGICAL DEFICIT (NO NVD).",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-knee",
+    code: "KNEE JOINTS",
+    category: "examination",
+    description:
+      "KNEE: ACTIVE SLR POSSIBLE, PAINLESS. PATELLOFEMORAL CREPITUS PRESENT ON ACTIVE EXTENSION. JOINT LINE TENDERNESS: PRESENT OVER MEDIAL JOINT LINE, LATERAL JOINT LINE FREE. NO VISIBLE SWELLING OR GROSS JOINT EFFUSION. COLLATERAL STABILITY: VARUS/VALGUS STABLE. LACHMAN TEST: NEGATIVE, ANTERIOR DRAWER NEGATIVE. ADP & PTP WELL PALPABLE. NO POPLITEAL FULLNESS. DISTAL NEUROVASCULAR STATUS INTACT.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-hip",
+    code: "HIP JOINTS",
+    category: "examination",
+    description:
+      "HIP BOTH SIDES: ACTIVE SLR PAINLESS & FULL ROM. INTERNAL AND EXTERNAL ROTATION PAINLESS AND FREE. NO GREATER TROCHANTERIC TENDERNESS. HIP FLEXION AND EXTENSION FULL AND PAINLESS. NO SIGHTED DEFORMITY, DISTAL PULSES WELL FELT, ABLE TO STAND ON HEELS AND TOES, NO NEUROLOGICAL DEFICIT.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-shoulder",
+    code: "SHOULDER JOINT",
+    category: "examination",
+    description:
+      "SHOULDER: ACTIVE ELEVATION 160°, ABDUCTION 150°, INTERNAL ROTATION RESTRICTED TERMINALLY TO L1 LEVEL. SUBACROMIAL TENDERNESS (+), HAWKINS-KENNEDY IMPINGEMENT TEST MILDLY POSITIVE. DELTOID & ROTATOR CUFF POWER 5/5. DISTAL NEUROVASCULAR STATUS INTACT.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-cervical",
+    code: "CERVICAL SPINE",
+    category: "examination",
+    description:
+      "CERVICAL SPINE: CERVICAL LORDOSIS MAINTAINED, NO SPINOUS TENDERNESS. PARASPINAL MUSCLE SPASM (+). RANGE OF MOTION: FLEXION & EXTENSION FULL, LATERAL ROTATIONS MILDLY RESTRICTED TERMINALLY. SPURLING TEST NEGATIVE, LHERMITTE SIGN NEGATIVE. UPPER LIMB MOTOR POWER 5/5 BILATERALLY, HAND GRIP SYMMETRIC, NO DISTAL NEUROVASCULAR DEFICIT.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-carpal-tunnel",
+    code: "CARPAL TUNNEL CTS",
+    category: "examination",
+    description:
+      "WRIST & HAND: NO LOCAL DEFORMITY OR SWELLING. PALMAR TENDERNESS OVER VOLAR CARPAL TUNNEL. TINEL SIGN POSITIVE OVER MEDIAN NERVE AT WRIST. PHALEN TEST POSITIVE WITHIN 45 SECONDS. SENSATION: BLUNTED LIGHT TOUCH OVER RADIAL 3 AND 1/2 DIGITS. THENAR EMINENCE BULK PRESERVED, OPPOSITION POWER 5/5.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-ankle-sprain",
+    code: "ANKLE & FOOT",
+    category: "examination",
+    description:
+      "ANKLE: LOCALIZED EDEMA OVER LATERAL MALLEOLUS. TENDERNESS (+) OVER ANTERIOR TALOFIBULAR LIGAMENT (ATFL), CALCANEOFIBULAR LIGAMENT (CFL) TENDER. NO BONY TENDERNESS OVER POSTERIOR MALLEOLI OR 5TH METATARSAL BASE (OTTAWA ANKLE RULES NEGATIVE). ANTERIOR DRAWER NEGATIVE, TALAR TILT NEGATIVE. EHL/FDL POWER 5/5, DISTAL PEDAL PULSES WELL FELT.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-exam-normal-nad",
+    code: "NORMAL / NAD EXAM",
+    category: "examination",
+    description:
+      "MUSCULOSKELETAL SYSTEM: NO SWELLING, DEFORMITY, OR ERYTHEMA. NO SPINAL OR JOINT LINE TENDERNESS. ACTIVE AND PASSIVE RANGE OF MOTION OF ALL JOINTS FULL AND PAINLESS. BILATERAL MOTOR POWER 5/5 IN ALL MUSCLE GROUPS. SENSATION INTACT SYMMETRICALLY. PERIPHERAL PULSES PALPABLE AND SYMMETRIC. GAIT NORMAL AND STEADY.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-exam-tennis-elbow",
+    code: "TENNIS ELBOW EXAM",
+    category: "examination",
+    description:
+      "ELBOW JOINT: NO VISIBLE SWELLING OR EFFUSION. POINT TENDERNESS (+) OVER LATERAL HUMERAL EPICONDYLE. COZEN TEST (RESISTED WRIST EXTENSION) STRONGLY POSITIVE. MILL TEST (PASSIVE WRIST FLEXION WITH PRONATION) POSITIVE. FULL ELBOW EXTENSION & FLEXION PAINLESS. DISTAL NEUROVASCULAR STATUS INTACT.",
+    isBuiltIn: true,
+  },
+
+  // =========================================================================
+  // 5. DIAGNOSIS MACROS
+  // =========================================================================
+  {
+    id: "macro-diag-knee-oa",
+    code: "BILATERAL KNEE OA",
+    category: "diagnosis",
+    description: "Primary Osteoarthritis of Bilateral Knee Joints (Kellgren-Lawrence Grade II-III)",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-diag-lumbar-spondylosis",
+    code: "LUMBAR SPONDYLOSIS",
+    category: "diagnosis",
+    description: "Lumbar Spondylosis with Acute Musculoligamentous Back Spasm & Sciatic Radiculopathy",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-diag-frozen-shoulder",
+    code: "FROZEN SHOULDER",
+    category: "diagnosis",
+    description: "Adhesive Capsulitis (Frozen Shoulder) of Shoulder Joint - Freezing Phase",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-diag-ankle-sprain",
+    code: "ANKLE LIGAMENT SPRAIN",
+    category: "diagnosis",
+    description: "Acute Inversion Sprain of Lateral Ankle Ligament Complex (ATFL/CFL Grade I-II)",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-diag-cervical-radiculopathy",
+    code: "CERVICAL RADICULOPATHY",
+    category: "diagnosis",
+    description: "Cervical Spondylosis with C5-C6 Radiculopathy & Paraspinal Spasm",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-diag-plantar-fasciitis",
+    code: "PLANTAR FASCIITIS",
+    category: "diagnosis",
+    description: "Plantar Fasciitis of Heel (Calcaneal Enthesopathy)",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-diag-lateral-epicondylitis",
+    code: "LATERAL EPICONDYLITIS",
+    category: "diagnosis",
+    description: "Lateral Epicondylitis (Tennis Elbow) of Dominant Arm",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-diag-carpal-tunnel",
+    code: "CARPAL TUNNEL CTS",
+    category: "diagnosis",
+    description: "Carpal Tunnel Syndrome (CTS) with Median Nerve Compression at Wrist",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-diag-osteoporosis",
+    code: "OSTEOPENIA / OSTEOPOROSIS",
+    category: "diagnosis",
+    description: "Senile / Post-Menopausal Osteopenia with High Fracture Risk",
+    isBuiltIn: true,
+  },
+
+  // =========================================================================
+  // 6. INVESTIGATIONS MACROS
+  // =========================================================================
+  {
+    id: "macro-inv-knee-xray",
+    code: "X-RAY BOTH KNEES",
+    category: "investigations",
+    description: "X-Ray Both Knee Joints AP (Standing Weight-Bearing) & Lateral Views",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-inv-spine-xray",
+    code: "X-RAY LS SPINE",
+    category: "investigations",
+    description: "X-Ray Lumbosacral (LS) Spine AP & Lateral Views",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-inv-mri-spine",
+    code: "MRI LS SPINE",
+    category: "investigations",
+    description: "MRI Lumbosacral Spine with Whole Spine Screening",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-inv-cervical-xray",
+    code: "X-RAY CERVICAL SPINE",
+    category: "investigations",
+    description: "X-Ray Cervical Spine AP, Lateral & Flexion-Extension Dynamic Views",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-inv-shoulder-xray",
+    code: "X-RAY SHOULDER",
+    category: "investigations",
+    description: "X-Ray Shoulder Joint AP (True Grashey View) and Axillary Lateral Views",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-inv-mri-knee",
+    code: "MRI KNEE JOINT",
+    category: "investigations",
+    description: "MRI Knee Joint (Evaluation of Meniscal Tears, Cruciate Ligaments & Cartilage Defect)",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-inv-blood-arthritis",
+    code: "ARTHRITIS SCREEN PANEL",
+    category: "investigations",
+    description: "Complete Blood Count (CBC), ESR, C-Reactive Protein (CRP Quantitative), Serum Uric Acid, Rheumatoid Factor (RA Factor)",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-inv-bone-profile",
+    code: "BONE MINERAL PROFILE",
+    category: "investigations",
+    description: "Serum Calcium, Serum Phosphorus, Serum Alkaline Phosphatase (ALP), 25-OH Vitamin D3, Serum Uric Acid",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-inv-dexa-scan",
+    code: "DEXA BONE SCAN",
+    category: "investigations",
+    description: "Dual-Energy X-Ray Absorptiometry (DEXA) Scan - Lumbar Spine (L1-L4) and Bilateral Femoral Necks",
+    isBuiltIn: true,
+  },
+
+  // =========================================================================
+  // 7. PROCEDURES MACROS
+  // =========================================================================
+  {
+    id: "macro-proc-intraarticular-knee",
+    code: "INTRA-ARTICULAR KNEE INJ",
+    category: "procedures",
+    description: "Aspiration & Intra-articular Injection administered under strict aseptic precautions with Triamcinolone 40mg + 2% Lignocaine. Tolerated well, no acute complications.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-proc-subacromial-inj",
+    code: "SUBACROMIAL SHOULDER INJ",
+    category: "procedures",
+    description: "Subacromial space infiltration performed under strict aseptic precautions with Triamcinolone 40mg + 2% Lignocaine using posterior approach. Dressing applied.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-proc-crepe-bandage",
+    code: "COMPRESSION BANDAGING",
+    category: "procedures",
+    description: "Elastic crepe compression bandaging applied in figure-of-8 fashion with limb elevation and distal neurovascular check verified intact.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-proc-trigger-injection",
+    code: "TRIGGER POINT INJ",
+    category: "procedures",
+    description: "Local trigger point infiltration performed at tender myofascial nodule with 0.5% Bupivacaine under aseptic precautions.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-proc-pop-slab",
+    code: "BELOW KNEE POP SLAB",
+    category: "procedures",
+    description: "Application of Below Knee POP posterior slab under aseptic precautions, well-padded with soft roll, molded in 90° neutral ankle position. Distal toes pink, warm and active.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-proc-wound-dressing",
+    code: "STERILE WOUND DRESSING",
+    category: "procedures",
+    description: "Removal of old dressing. Wound inspected - margins healthy with no purulent discharge. Cleansed with Betadine and Normal Saline. Sterile dry dressing applied.",
+    isBuiltIn: true,
+  },
+
+  // =========================================================================
+  // 8. ADVICE MACROS
+  // =========================================================================
   {
     id: "macro-teriparat",
     code: "TERIPARAT",
@@ -192,13 +563,15 @@ export const BUILTIN_CLINICAL_MACROS: ClinicalMacro[] = [
     isBuiltIn: true,
   },
 
-  // --- TREATMENT PLAN MACROS ---
+  // =========================================================================
+  // 9. TREATMENT PLAN MACROS
+  // =========================================================================
   {
     id: "macro-plan-ankle-sprain",
     code: "ANKLE SPRAIN PLAN",
     category: "plan",
     description:
-      "• Rest and protection\n• Ice application (15 mins 3-4 times daily)\n• Compression with elastic bandage and limb elevation\n• Supportive ankle brace if indicated by pain on weight-bearing",
+      "• Rest and protection with supportive elastic ankle brace\n• Ice pack application (15 mins 3-4 times daily)\n• Elevation on pillows above heart level\n• Short-term NSAID & anti-edema medication for 5 days\n• Review after 5 days with repeat assessment",
     isBuiltIn: true,
   },
   {
@@ -206,7 +579,7 @@ export const BUILTIN_CLINICAL_MACROS: ClinicalMacro[] = [
     code: "SCIATICA CONSERVATIVE",
     category: "plan",
     description:
-      "• Conservative management with short-term NSAID & neuropathic agent\n• Lumbar spinal support belt while standing/travelling\n• Physical therapy & core stabilization once acute spasm subsides\n• MRI screening if radicular pain persists after 2 weeks",
+      "• Conservative management with short-term NSAID & neuropathic agent (Pregabalin/Methylcobalamin)\n• Lumbar spinal support belt while standing/travelling\n• Physical therapy & core stabilization once acute spasm subsides\n• MRI screening if radicular pain persists after 2 weeks",
     isBuiltIn: true,
   },
   {
@@ -217,101 +590,20 @@ export const BUILTIN_CLINICAL_MACROS: ClinicalMacro[] = [
       "• Medical symptom control: NSAID + Gastroprotection for 5-7 days\n• Lifestyle modification: avoid deep squatting and stairs\n• Isometric quadriceps strengthening daily\n• Consider intra-articular Viscosupplementation / PRP if conservative management yields incomplete relief",
     isBuiltIn: true,
   },
-
-  // --- DIAGNOSIS MACROS ---
   {
-    id: "macro-diag-knee-oa",
-    code: "BILATERAL KNEE OA",
-    category: "diagnosis",
-    description: "Primary Osteoarthritis of Bilateral Knee Joints (Kellgren-Lawrence Grade II-III)",
+    id: "macro-plan-cervical-spondylosis",
+    code: "CERVICAL SPONDYLOSIS PLAN",
+    category: "plan",
+    description:
+      "• Short-term NSAID with skeletal muscle relaxant for 5 days\n• Ergonomic computer monitor adjustment & neck posture correction\n• Cervical isometric exercises once acute spasm settles\n• Review in OPD after 7 days",
     isBuiltIn: true,
   },
   {
-    id: "macro-diag-lumbar-spondylosis",
-    code: "LUMBAR SPONDYLOSIS",
-    category: "diagnosis",
-    description: "Lumbar Spondylosis with Acute Musculoligamentous Back Spasm & Sciatic Radiculopathy",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-diag-frozen-shoulder",
-    code: "FROZEN SHOULDER",
-    category: "diagnosis",
-    description: "Adhesive Capsulitis (Frozen Shoulder) of Shoulder Joint - Freezing Phase",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-diag-ankle-sprain",
-    code: "ANKLE LIGAMENT SPRAIN",
-    category: "diagnosis",
-    description: "Acute Inversion Sprain of Lateral Ankle Ligament Complex (ATFL/CFL Grade I-II)",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-diag-cervical-radiculopathy",
-    code: "CERVICAL RADICULOPATHY",
-    category: "diagnosis",
-    description: "Cervical Spondylosis with C5-C6 Radiculopathy & Paraspinal Spasm",
-    isBuiltIn: true,
-  },
-
-  // --- INVESTIGATIONS MACROS ---
-  {
-    id: "macro-inv-knee-xray",
-    code: "X-RAY BOTH KNEES",
-    category: "investigations",
-    description: "X-Ray Both Knee Joints AP (Standing Weight-Bearing) & Lateral Views",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-inv-spine-xray",
-    code: "X-RAY LS SPINE",
-    category: "investigations",
-    description: "X-Ray Lumbosacral (LS) Spine AP & Lateral Views",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-inv-mri-spine",
-    code: "MRI LS SPINE",
-    category: "investigations",
-    description: "MRI Lumbosacral Spine with Whole Spine Screening",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-inv-blood-arthritis",
-    code: "ARTHRITIS SCREEN PANEL",
-    category: "investigations",
-    description: "Complete Blood Count (CBC), ESR, C-Reactive Protein (CRP Quantitative), Serum Uric Acid, Rheumatoid Factor (RA Factor)",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-inv-bone-profile",
-    code: "BONE MINERAL PROFILE",
-    category: "investigations",
-    description: "Serum Calcium, Serum Phosphorus, Serum Alkaline Phosphatase (ALP), 25-OH Vitamin D3, Serum Uric Acid",
-    isBuiltIn: true,
-  },
-
-  // --- PROCEDURES MACROS ---
-  {
-    id: "macro-proc-intraarticular-knee",
-    code: "INTRA-ARTICULAR KNEE INJ",
-    category: "procedures",
-    description: "Aspiration & Intra-articular Injection administered under strict aseptic precautions with Triamcinolone 40mg + 2% Lignocaine. Tolerated well, no acute complications.",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-proc-crepe-bandage",
-    code: "COMPRESSION BANDAGING",
-    category: "procedures",
-    description: "Elastic crepe compression bandaging applied in figure-of-8 fashion with limb elevation and distal neurovascular check verified intact.",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-proc-trigger-injection",
-    code: "TRIGGER POINT INJ",
-    category: "procedures",
-    description: "Local trigger point infiltration performed at tender myofascial nodule with 0.5% Bupivacaine under aseptic precautions.",
+    id: "macro-plan-frozen-shoulder",
+    code: "FROZEN SHOULDER REHAB PLAN",
+    category: "plan",
+    description:
+      "• Anti-inflammatory analgesic course for 7 days\n• Glenohumeral active assisted stretching (Codman pendulum, finger ladder exercises)\n• Intra-articular corticosteroid infiltration if pain severely limits physical therapy\n• Review in OPD after 2 weeks",
     isBuiltIn: true,
   },
 ];

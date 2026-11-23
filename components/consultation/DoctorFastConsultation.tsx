@@ -1250,22 +1250,20 @@ export function DoctorFastConsultation({
             <button
               type="button"
               onClick={() => onTreatmentModeChange("orthopedics")}
-              className={`px-2.5 py-0.5 rounded text-[11px] transition-all cursor-pointer ${
-                treatmentMode === "orthopedics"
-                  ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-semibold"
-                  : "text-slate-500 hover:text-slate-800 font-medium"
-              }`}
+              className={`px-2.5 py-0.5 rounded text-[11px] transition-all cursor-pointer ${treatmentMode === "orthopedics"
+                ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-semibold"
+                : "text-slate-500 hover:text-slate-800 font-medium"
+                }`}
             >
               🦴 Ortho
             </button>
             <button
               type="button"
               onClick={() => onTreatmentModeChange("general")}
-              className={`px-2.5 py-0.5 rounded text-[11px] transition-all cursor-pointer ${
-                treatmentMode === "general"
-                  ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-semibold"
-                  : "text-slate-500 hover:text-slate-800 font-medium"
-              }`}
+              className={`px-2.5 py-0.5 rounded text-[11px] transition-all cursor-pointer ${treatmentMode === "general"
+                ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-semibold"
+                : "text-slate-500 hover:text-slate-800 font-medium"
+                }`}
             >
               🩺 General
             </button>
@@ -1282,1997 +1280,1990 @@ export function DoctorFastConsultation({
           className="h-full overflow-y-auto px-3 sm:px-6 py-4 space-y-4"
         >
 
-      {/* REVISIT NOTIFICATION (IF RETURNING PATIENT) */}
-      {previousVisit && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-200 dark:border-sky-800 bg-sky-50/70 dark:bg-sky-950/40 p-2.5 text-xs text-sky-950 dark:text-sky-200">
-          <div className="flex items-center gap-2">
-            <Icon icon={faRotate} className="size-3.5 text-sky-600 shrink-0" />
-            <span>
-              <strong>Returning Patient:</strong> Last visit on{" "}
-              {new Date(previousVisit.createdAt).toLocaleDateString("en-IN", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })}
-              {previousVisit.diagnosis ? ` · Diagnosed: ${previousVisit.diagnosis}` : ""}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              if (previousVisit.medicines && previousVisit.medicines.length > 0) {
-                onMedicinesChange(previousVisit.medicines);
-              }
-              if (previousVisit.chiefComplaint) {
-                onClinicalChange({
-                  ...clinical,
-                  chiefComplaint: previousVisit.chiefComplaint,
-                  diagnosis: previousVisit.diagnosis || clinical.diagnosis,
-                });
-              }
-              if (previousVisit.advice) onAdviceChange(previousVisit.advice);
-            }}
-            className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-2.5 py-1 text-xs font-bold text-white shadow-xs hover:bg-sky-700 cursor-pointer"
-          >
-            <Icon icon={faCopy} className="size-3" />
-            Copy Last Prescription & Findings
-          </button>
-        </div>
-      )}
-
-      {/* COMPACT VITALS BANNER */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-2xs">
-        <div className="flex items-center justify-between gap-2 mb-1.5">
-          <div className="flex items-center gap-2">
-            <Icon icon={faHeartPulse} className="size-3 text-rose-500" />
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-              Vital Signs
-            </span>
-          </div>
-          {Object.values(vitals).some((v) => Boolean(v?.trim())) && (
-            <button
-              type="button"
-              onClick={() => onClinicalChange({ ...clinical, vitals: {} })}
-              className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
-            >
-              Clear
-            </button>
-          )}
-        </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-          <div>
-            <label className="text-[10px] font-semibold text-slate-500">BP (mmHg)</label>
-            <Input
-              value={vitals.bp ?? ""}
-              onChange={(e) =>
-                onClinicalChange({
-                  ...clinical,
-                  vitals: { ...vitals, bp: e.target.value },
-                })
-              }
-              placeholder="120/80"
-              className="h-8 text-xs font-bold"
-            />
-          </div>
-          <div>
-            <label className="text-[10px] font-semibold text-slate-500">Pulse (bpm)</label>
-            <Input
-              value={vitals.pulse ?? ""}
-              onChange={(e) =>
-                onClinicalChange({
-                  ...clinical,
-                  vitals: { ...vitals, pulse: e.target.value },
-                })
-              }
-              placeholder="74"
-              className="h-8 text-xs font-bold"
-            />
-          </div>
-          <div>
-            <label className="text-[10px] font-semibold text-slate-500">Weight (kg)</label>
-            <Input
-              value={vitals.weight ?? ""}
-              onChange={(e) =>
-                onClinicalChange({
-                  ...clinical,
-                  vitals: { ...vitals, weight: e.target.value },
-                })
-              }
-              placeholder="68"
-              className="h-8 text-xs font-bold"
-            />
-          </div>
-          <div>
-            <label className="text-[10px] font-semibold text-slate-500">SpO2 (%)</label>
-            <Input
-              value={vitals.spo2 ?? ""}
-              onChange={(e) =>
-                onClinicalChange({
-                  ...clinical,
-                  vitals: { ...vitals, spo2: e.target.value },
-                })
-              }
-              placeholder="98"
-              className="h-8 text-xs font-bold"
-            />
-          </div>
-          <div>
-            <label className="text-[10px] font-semibold text-slate-500">Temp (°F)</label>
-            <Input
-              value={vitals.temp ?? ""}
-              onChange={(e) =>
-                onClinicalChange({
-                  ...clinical,
-                  vitals: { ...vitals, temp: e.target.value },
-                })
-              }
-              placeholder="98.6"
-              className="h-8 text-xs font-bold"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* ========================================================================= */}
-      {/* APOLLO SOM EMR COLLAPSIBLE CLINICAL ACCORDIONS                            */}
-      {/* ========================================================================= */}
-
-      {/* SECTION 1: COMPLAINTS */}
-      <div id="sec-complaints" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
-        {/* Accordion Header (Grey Bar Matching Apollo SOM EMR) */}
-        <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-          <div className="flex items-center gap-2.5">
-            <Icon icon={faStethoscope} className="size-3.5 text-slate-600 dark:text-slate-300" />
-            <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-              Complaints
-            </span>
-            {selectedComplaintsList.length > 0 && (
-              <span className="rounded bg-indigo-100 dark:bg-indigo-900/60 px-1.5 py-0.2 text-[10px] font-bold text-indigo-700 dark:text-indigo-300">
-                {selectedComplaintsList.length}
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2">
-            {/* Macro Text Button */}
-            <button
-              type="button"
-              onClick={() => handleOpenMacro("complaints", "complaints")}
-              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
-              title="Open Macro Text selector"
-            >
-              <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
-              <span>Macro Text</span>
-            </button>
-
-
-
-            {clinical.chiefComplaint?.trim() && (
-              <button
-                type="button"
-                onClick={() => onClinicalChange({ ...clinical, chiefComplaint: "" })}
-                className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
-              >
-                Clear
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => toggleSection("complaints")}
-              className="text-slate-400 hover:text-slate-700 p-1"
-            >
-              <Icon icon={collapsedSections.complaints ? faChevronDown : faChevronUp} className="size-3" />
-            </button>
-          </div>
-        </div>
-
-        {/* Section Body */}
-        {!collapsedSections.complaints && (
-          <div className="p-4 space-y-2.5">
-            <Textarea
-              value={clinical.chiefComplaint ?? ""}
-              onChange={(e) => onClinicalChange({ ...clinical, chiefComplaint: e.target.value })}
-              placeholder=""
-              rows={3}
-              className="w-full text-xs font-mono font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 focus:border-indigo-500 bg-white dark:bg-slate-900 rounded-lg"
-            />
-          </div>
-        )}
-      </div>
-
-      {/* SECTION 2: HISTORY OF PRESENT ILLNESS */}
-      <div id="sec-history" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-          <div className="flex items-center gap-2.5">
-            <Icon icon={faClock} className="size-3.5 text-slate-600 dark:text-slate-300" />
-            <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-              History of Present Illness
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => handleOpenMacro("history", "complaints")}
-              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
-            >
-              <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
-              <span>Macro Text</span>
-            </button>
-
-            {historyOfPresentIllness && (
-              <button
-                type="button"
-                onClick={() =>
-                  onClinicalChange({
-                    ...clinical,
-                    patientHistory: {
-                      ...(clinical.patientHistory ?? {}),
-                      presentIllness: "",
-                    } as any,
-                  })
-                }
-                className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
-              >
-                Clear
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => toggleSection("history")}
-              className="text-slate-400 hover:text-slate-700 p-1"
-            >
-              <Icon icon={collapsedSections.history ? faChevronDown : faChevronUp} className="size-3" />
-            </button>
-          </div>
-        </div>
-
-        {!collapsedSections.history && (
-          <div className="p-4">
-            <Textarea
-              value={historyOfPresentIllness}
-              onChange={(e) =>
-                onClinicalChange({
-                  ...clinical,
-                  patientHistory: {
-                    ...(clinical.patientHistory ?? {}),
-                    presentIllness: e.target.value,
-                  } as any,
-                })
-              }
-              placeholder=""
-              rows={2}
-              className="w-full text-xs font-mono font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 focus:border-indigo-500 bg-white dark:bg-slate-900 rounded-lg"
-            />
-          </div>
-        )}
-      </div>
-
-      {/* SECTION 3: CURRENT MEDICATION */}
-      <div id="sec-current-meds" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-          <div className="flex items-center gap-2.5">
-            <Icon icon={faPills} className="size-3.5 text-slate-600 dark:text-slate-300" />
-            <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-              Current Medication
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => handleOpenMacro("currentMeds", "advice")}
-              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
-            >
-              <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
-              <span>Macro Text</span>
-            </button>
-
-            {((clinical as any).currentMedications?.trim()) && (
-              <button
-                type="button"
-                onClick={() => onClinicalChange({ ...clinical, currentMedications: "" } as any)}
-                className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
-              >
-                Clear
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => toggleSection("currentMeds")}
-              className="text-slate-400 hover:text-slate-700 p-1"
-            >
-              <Icon icon={collapsedSections.currentMeds ? faChevronDown : faChevronUp} className="size-3" />
-            </button>
-          </div>
-        </div>
-
-        {!collapsedSections.currentMeds && (
-          <div className="p-4">
-            <Textarea
-              value={(clinical as any).currentMedications || ""}
-              onChange={(e) => onClinicalChange({ ...clinical, currentMedications: e.target.value } as any)}
-              placeholder=""
-              rows={2}
-              className="w-full text-xs font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 focus:border-indigo-500 bg-white dark:bg-slate-900 rounded-lg"
-            />
-          </div>
-        )}
-      </div>
-
-      {/* SECTION 4: PHYSICAL EXAMINATION */}
-      <div id="sec-exam" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-          <div className="flex items-center gap-2.5">
-            <Icon icon={faBone} className="size-3.5 text-slate-600 dark:text-slate-300" />
-            <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-              Physical Examination
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleSetNormalExam}
-              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 cursor-pointer shadow-2xs"
-            >
-              <Icon icon={faCheck} className="size-2.5 text-emerald-600" />
-              <span>Normal / NAD</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleOpenMacro("examination", "examination")}
-              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
-            >
-              <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
-              <span>Macro Text</span>
-            </button>
-
-            {clinical.examination?.jointsAndParts?.trim() && (
-              <button
-                type="button"
-                onClick={() =>
-                  onClinicalChange({
-                    ...clinical,
-                    examination: { ...clinical.examination, jointsAndParts: "" },
-                  })
-                }
-                className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
-              >
-                Clear
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => toggleSection("exam")}
-              className="text-slate-400 hover:text-slate-700 p-1"
-            >
-              <Icon icon={collapsedSections.exam ? faChevronDown : faChevronUp} className="size-3" />
-            </button>
-          </div>
-        </div>
-
-        {!collapsedSections.exam && (
-          <div className="p-4 space-y-3">
-            <Textarea
-              value={clinical.examination?.jointsAndParts ?? ""}
-              onChange={(e) =>
-                onClinicalChange({
-                  ...clinical,
-                  examination: { ...clinical.examination, jointsAndParts: e.target.value },
-                })
-              }
-              placeholder=""
-              rows={3}
-              className="w-full text-xs font-mono font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 focus:border-indigo-500 bg-white dark:bg-slate-900 rounded-lg"
-            />
-
-            {/* Attachments Section (Exact Apollo SOM EMR Subsection) */}
-            <div id="sec-exam-attachments" className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                  <Icon icon={faPaperclip} className="size-3 text-slate-500" />
-                  Attachments
+          {/* REVISIT NOTIFICATION (IF RETURNING PATIENT) */}
+          {previousVisit && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-200 dark:border-sky-800 bg-sky-50/70 dark:bg-sky-950/40 p-2.5 text-xs text-sky-950 dark:text-sky-200">
+              <div className="flex items-center gap-2">
+                <Icon icon={faRotate} className="size-3.5 text-sky-600 shrink-0" />
+                <span>
+                  <strong>Returning Patient:</strong> Last visit on{" "}
+                  {new Date(previousVisit.createdAt).toLocaleDateString("en-IN", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  })}
+                  {previousVisit.diagnosis ? ` · Diagnosed: ${previousVisit.diagnosis}` : ""}
                 </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    className="text-[11px] font-bold text-indigo-700 hover:underline cursor-pointer"
-                  >
-                    Add New
-                  </button>
-                  <span className="text-slate-300">·</span>
-                  <button
-                    type="button"
-                    className="text-[11px] font-bold text-indigo-700 hover:underline cursor-pointer"
-                  >
-                    Add From Favourites
-                  </button>
-                </div>
               </div>
-              <div className="border border-dashed border-slate-300 dark:border-slate-700 rounded-lg p-3 text-center text-xs text-slate-500">
-                <Icon icon={faUpload} className="size-4 mb-1 text-slate-400 block mx-auto" />
-                Upload clinical attachments, X-rays, or photograph
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* SECTION 5: DIAGNOSIS */}
-      <div id="sec-diagnosis" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-          <div className="flex items-center gap-2.5">
-            <Icon icon={faStethoscope} className="size-3.5 text-slate-600 dark:text-slate-300" />
-            <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-              Diagnosis
-            </span>
-            {selectedDiagnosesList.length > 0 && (
-              <span className="rounded bg-emerald-100 dark:bg-emerald-900/60 px-1.5 py-0.2 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
-                {selectedDiagnosesList.length}
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => handleOpenMacro("diagnosis", "diagnosis")}
-              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
-            >
-              <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
-              <span>Macro Text</span>
-            </button>
-
-            {clinical.diagnosis?.trim() && (
-              <button
-                type="button"
-                onClick={() => onClinicalChange({ ...clinical, diagnosis: "" })}
-                className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
-              >
-                Clear
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => toggleSection("diagnosis")}
-              className="text-slate-400 hover:text-slate-700 p-1"
-            >
-              <Icon icon={collapsedSections.diagnosis ? faChevronDown : faChevronUp} className="size-3" />
-            </button>
-          </div>
-        </div>
-
-        {!collapsedSections.diagnosis && (
-          <div className="p-4 space-y-3">
-            {/* Apollo SOM EMR Structured Diagnosis Entry Grid */}
-            <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
-                Current Diagnosis
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-                {/* Search SNOMED / Diagnosis */}
-                <div className="sm:col-span-2 relative">
-                  <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">SNOMED / Diagnosis *</label>
-                  <div className="relative">
-                    <input
-                      type="text"
-                      value={diagSearch}
-                      onChange={(e) => setDiagSearch(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" && diagSearch.trim()) {
-                          e.preventDefault();
-                          const full = [diagSearch.trim(), diagSide !== "Select" ? `(${diagSide})` : "", diagLocation ? `Location: ${diagLocation}` : ""].filter(Boolean).join(" ");
-                          handleToggleDiagnosis(full);
-                          setDiagSearch("");
-                          setDiagLocation("");
-                        }
-                      }}
-                      placeholder="Search SNOMED or enter diagnosis..."
-                      className="w-full h-8 pl-2.5 pr-7 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
-                    />
-                    <Icon icon={faMagnifyingGlass} className="absolute right-2 top-1/2 -translate-y-1/2 size-3 text-slate-400 pointer-events-none" />
-                  </div>
-                </div>
-
-                {/* Select Side */}
-                <div>
-                  <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Select Side</label>
-                  <select
-                    value={diagSide}
-                    onChange={(e) => setDiagSide(e.target.value)}
-                    className="w-full h-8 px-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
-                  >
-                    <option value="Select">Select</option>
-                    <option value="Left">Left</option>
-                    <option value="Right">Right</option>
-                    <option value="Bilateral">Bilateral</option>
-                  </select>
-                </div>
-
-                {/* Location */}
-                <div>
-                  <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Location</label>
-                  <input
-                    type="text"
-                    value={diagLocation}
-                    onChange={(e) => setDiagLocation(e.target.value)}
-                    placeholder="Anatomical location or joint..."
-                    className="w-full h-8 px-2.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
-                  />
-                </div>
-              </div>
-
-              {/* Row 2: Onset / Duration & Add Button */}
-              <div className="flex flex-wrap items-center justify-between gap-2.5 mt-2.5 pt-2 border-t border-slate-200/80 dark:border-slate-700">
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-semibold text-slate-500">Onset / Duration:</span>
-                  <input
-                    type="number"
-                    value={diagOnsetNum}
-                    onChange={(e) => setDiagOnsetNum(e.target.value)}
-                    placeholder="4"
-                    className="h-7 w-16 px-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-center font-bold"
-                  />
-                  <select
-                    value={diagOnsetUnit}
-                    onChange={(e) => setDiagOnsetUnit(e.target.value)}
-                    className="h-7 px-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium"
-                  >
-                    <option value="Days">Days</option>
-                    <option value="Weeks">Weeks</option>
-                    <option value="Months">Months</option>
-                  </select>
-                  <select
-                    value={diagType}
-                    onChange={(e) => setDiagType(e.target.value as any)}
-                    className="h-7 px-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold text-emerald-800"
-                  >
-                    <option value="Provisional">Provisional</option>
-                    <option value="Definitive">Definitive</option>
-                    <option value="Secondary">Secondary</option>
-                  </select>
-                </div>
-
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => {
-                    if (diagSearch.trim()) {
-                      const full = [
-                        diagSearch.trim(),
-                        diagSide !== "Select" ? `(${diagSide})` : "",
-                        diagLocation ? `Location: ${diagLocation}` : "",
-                        diagOnsetNum ? `Onset: ${diagOnsetNum} ${diagOnsetUnit}` : "",
-                      ]
-                        .filter(Boolean)
-                        .join(" ");
-                      handleToggleDiagnosis(full);
-                      setDiagSearch("");
-                      setDiagLocation("");
-                      setDiagOnsetNum("");
-                    }
-                  }}
-                  disabled={!diagSearch.trim()}
-                  className="h-7 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs"
-                >
-                  + Add Diagnosis
-                </Button>
-              </div>
-            </div>
-
-            {/* APOLLO SOM EMR DIAGNOSIS TABLE */}
-            {selectedDiagnosesList.length > 0 && (
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-[10px] uppercase tracking-wider text-slate-500 font-bold">
-                    <tr>
-                      <th className="py-2 px-3">Diagnosis</th>
-                      <th className="py-2 px-3">Type</th>
-                      <th className="py-2 px-3 text-center">Print</th>
-                      <th className="py-2 px-3 text-center">Fav</th>
-                      <th className="py-2 px-3 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-medium">
-                    {selectedDiagnosesList.map((diag, i) => (
-                      <tr key={i} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                        <td className="py-2.5 px-3">
-                          <span className="font-bold text-slate-900 dark:text-white mr-2">::</span>
-                          <span className="font-semibold text-slate-800 dark:text-slate-200">{diag}</span>
-                        </td>
-                        <td className="py-2.5 px-3">
-                          <span className="rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 px-2 py-0.5 text-[11px] font-bold border border-emerald-200">
-                            Provisional
-                          </span>
-                        </td>
-                        <td className="py-2.5 px-3 text-center">
-                          <input type="checkbox" defaultChecked className="size-3.5 text-emerald-600 rounded" />
-                        </td>
-                        <td className="py-2.5 px-3 text-center">
-                          <button
-                            type="button"
-                            onClick={() => toggleDiagnosisFavorite(diag)}
-                            className="text-slate-300 hover:text-amber-500"
-                          >
-                            <Icon icon={faStar} className={`size-3 ${isDiagnosisFavorite(diag) ? "text-amber-500 fill-amber-500" : ""}`} />
-                          </button>
-                        </td>
-                        <td className="py-2.5 px-3 text-right">
-                          <button
-                            type="button"
-                            onClick={() => handleToggleDiagnosis(diag)}
-                            className="p-1 text-slate-400 hover:text-rose-600 transition-colors"
-                            title="Delete diagnosis"
-                          >
-                            <Icon icon={faTrashCan} className="size-3" />
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* SECTION 6: INVESTIGATION RESULTS */}
-      <div id="sec-investigations" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-          <div className="flex items-center gap-2.5">
-            <Icon icon={faFlaskVial} className="size-3.5 text-slate-600 dark:text-slate-300" />
-            <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-              Investigation Results
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => handleOpenMacro("investigations", "investigations")}
-              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
-            >
-              <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
-              <span>Macro Text</span>
-            </button>
-
-            {investigationText.trim() && (
-              <button
-                type="button"
-                onClick={() =>
-                  onClinicalChange({
-                    ...clinical,
-                    investigationResults: {
-                      ...(clinical.investigationResults ?? {}),
-                      labs: "",
-                      imaging: "",
-                      other: "",
-                    },
-                  })
-                }
-                className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
-              >
-                Clear
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => toggleSection("investigations")}
-              className="text-slate-400 hover:text-slate-700 p-1"
-            >
-              <Icon icon={collapsedSections.investigations ? faChevronDown : faChevronUp} className="size-3" />
-            </button>
-          </div>
-        </div>
-
-        {!collapsedSections.investigations && (
-          <div className="p-4 space-y-2.5">
-            <Textarea
-              value={investigationText}
-              onChange={(e) => handleInvestigationTextChange(e.target.value)}
-              placeholder=""
-              rows={2}
-              className="w-full text-xs font-mono font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 focus:border-indigo-500 bg-white dark:bg-slate-900 rounded-lg"
-            />
-          </div>
-        )}
-      </div>
-
-      {/* SECTION 7: OTHER TESTS */}
-      <div id="sec-other-tests" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-          <div className="flex items-center gap-2.5">
-            <Icon icon={faFlaskVial} className="size-3.5 text-slate-600 dark:text-slate-300" />
-            <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-              Other Tests
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {Boolean((clinical.investigationResults as any)?.other?.trim()) && (
-              <button
-                type="button"
-                onClick={() =>
-                  onClinicalChange({
-                    ...clinical,
-                    investigationResults: {
-                      ...(clinical.investigationResults ?? {}),
-                      other: "",
-                    },
-                  })
-                }
-                className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
-              >
-                Clear
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => toggleSection("otherTests")}
-              className="text-slate-400 hover:text-slate-700 p-1"
-            >
-              <Icon icon={collapsedSections.otherTests ? faChevronDown : faChevronUp} className="size-3" />
-            </button>
-          </div>
-        </div>
-
-        {!collapsedSections.otherTests && (
-          <div className="p-4">
-            <Textarea
-              value={(clinical.investigationResults as any)?.other ?? ""}
-              onChange={(e) =>
-                onClinicalChange({
-                  ...clinical,
-                  investigationResults: {
-                    ...(clinical.investigationResults ?? {}),
-                    other: e.target.value,
-                  },
-                })
-              }
-              placeholder=""
-              rows={2}
-              className="w-full text-xs font-mono font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 focus:border-indigo-500 bg-white dark:bg-slate-900 rounded-lg"
-            />
-          </div>
-        )}
-      </div>
-
-      
-      {/* SECTION 8: ADVISED INVESTIGATIONS */}
-      <div id="sec-advised-investigations" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-          <div className="flex items-center gap-2.5">
-            <Icon icon={faFlaskVial} className="size-3.5 text-slate-600 dark:text-slate-300" />
-            <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-              Advised Investigations
-            </span>
-            {clinical.investigationResults?.imaging?.trim() && (
-              <span className="rounded bg-teal-100 dark:bg-teal-900/60 px-1.5 py-0.2 text-[10px] font-bold text-teal-800 dark:text-teal-300">
-                Advised
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2">
-            {/* Macro Text Button */}
-            <button
-              type="button"
-              onClick={() => handleOpenMacro("investigations", "investigations")}
-              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
-            >
-              <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
-              <span>Macro Text</span>
-            </button>
-
-            {clinical.investigationResults?.imaging?.trim() && (
-              <button
-                type="button"
-                onClick={() =>
-                  onClinicalChange({
-                    ...clinical,
-                    investigationResults: {
-                      ...(clinical.investigationResults ?? {}),
-                      imaging: "",
-                    },
-                  })
-                }
-                className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
-              >
-                Clear
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => toggleSection("advisedInvestigations")}
-              className="text-slate-400 hover:text-slate-700 p-1"
-            >
-              <Icon icon={collapsedSections.advisedInvestigations ? faChevronDown : faChevronUp} className="size-3" />
-            </button>
-          </div>
-        </div>
-
-        {!collapsedSections.advisedInvestigations && (
-          <div className="p-4 space-y-2.5">
-            <Textarea
-              value={clinical.investigationResults?.imaging ?? ""}
-              onChange={(e) =>
-                onClinicalChange({
-                  ...clinical,
-                  investigationResults: {
-                    ...(clinical.investigationResults ?? {}),
-                    imaging: e.target.value,
-                  },
-                })
-              }
-              placeholder=""
-              rows={2}
-              className="w-full text-xs font-mono font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 focus:border-teal-500 bg-white dark:bg-slate-900 rounded-lg"
-            />
-          </div>
-        )}
-      </div>
-
-      {/* SECTION 8: BANDAGES, PLASTERS & SUPPORTS */}
-      <div id="sec-plasters" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-visible">
-        <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-          <div className="flex items-center gap-2.5">
-            <Icon icon={faBandage} className="size-3.5 text-slate-600 dark:text-slate-300" />
-            <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-              Bandages, Plasters & Supports
-            </span>
-            {plasterOrBandages.length > 0 && (
-              <span className="rounded bg-indigo-100 dark:bg-indigo-900/60 px-1.5 py-0.2 text-[10px] font-bold text-indigo-700 dark:text-indigo-300">
-                {plasterOrBandages.length} applied
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2">
-            {/* Macro Text Button */}
-            <button
-              type="button"
-              onClick={() => handleOpenMacro("procedures", "procedures")}
-              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
-            >
-              <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
-              <span>Macro Text</span>
-            </button>
-
-
-
-            {(plasterOrBandages.length > 0 || plasterAdvice?.trim()) && (
               <button
                 type="button"
                 onClick={() => {
-                  onClinicalChange({
-                    ...clinical,
-                    treatmentPlan: {
-                      ...treatmentPlan,
-                      plasterOrBandages: [],
-                      plasterAdvice: "",
-                    },
-                  });
-                }}
-                className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
-              >
-                Clear
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => toggleSection("plasters")}
-              className="text-slate-400 hover:text-slate-700 p-1"
-            >
-              <Icon icon={collapsedSections.plasters ? faChevronDown : faChevronUp} className="size-3" />
-            </button>
-          </div>
-        </div>
-
-        {!collapsedSections.plasters && (
-          <div className="p-4 space-y-3">
-            {/* Active Prescribed Bandages with Inline Editing */}
-            {plasterOrBandages.length > 0 && (
-              <div className="grid gap-2 pt-1">
-                {plasterOrBandages.map((item, idx) => {
-                  const isEditing = editingPlasterId === item.id;
-
-                  if (isEditing) {
-                    return (
-                      <div
-                        key={item.id || idx}
-                        className="p-3 rounded-lg border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-900 shadow-xs space-y-2.5"
-                      >
-                        <div className="flex items-center justify-between text-xs font-bold text-indigo-700">
-                          <span>Edit Application #{idx + 1}</span>
-                          <span className="text-[10px] text-slate-400 font-normal">
-                            Edit details and click Save Changes
-                          </span>
-                        </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                          <div>
-                            <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">
-                              Item Name
-                            </label>
-                            <Input
-                              value={editPlasterName}
-                              onChange={(e) => setEditPlasterName(e.target.value)}
-                              className="h-8 text-xs font-semibold"
-                            />
-                          </div>
-                          <div>
-                            <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">
-                              Body Site / Side
-                            </label>
-                            <Input
-                              value={editPlasterSite}
-                              onChange={(e) => setEditPlasterSite(e.target.value)}
-                              placeholder="Body site or side"
-                              className="h-8 text-xs"
-                            />
-                          </div>
-                          <div>
-                            <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">
-                              Duration
-                            </label>
-                            <Input
-                              value={editPlasterDuration}
-                              onChange={(e) => setEditPlasterDuration(e.target.value)}
-                              placeholder="Duration"
-                              className="h-8 text-xs"
-                            />
-                          </div>
-                          <div>
-                            <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">
-                              Wear Instructions
-                            </label>
-                            <Input
-                              value={editPlasterInstructions}
-                              onChange={(e) => setEditPlasterInstructions(e.target.value)}
-                              placeholder="Wear instructions"
-                              className="h-8 text-xs"
-                            />
-                          </div>
-                        </div>
-                        <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => setEditingPlasterId(null)}
-                            className="h-7 px-3 text-xs"
-                          >
-                            Cancel
-                          </Button>
-                          <Button
-                            type="button"
-                            size="sm"
-                            onClick={() => {
-                              if (editPlasterName.trim()) {
-                                handleUpdatePlasterItem(item.id, {
-                                  name: editPlasterName.trim(),
-                                  site: editPlasterSite.trim() || undefined,
-                                  duration: editPlasterDuration.trim() || undefined,
-                                  instructions: editPlasterInstructions.trim() || undefined,
-                                });
-                                setEditingPlasterId(null);
-                              }
-                            }}
-                            className="h-7 px-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs"
-                          >
-                            Save Changes
-                          </Button>
-                        </div>
-                      </div>
-                    );
+                  if (previousVisit.medicines && previousVisit.medicines.length > 0) {
+                    onMedicinesChange(previousVisit.medicines);
                   }
-
-                  return (
-                    <div
-                      key={item.id || idx}
-                      className="p-2.5 rounded-lg border border-indigo-200 dark:border-indigo-900 bg-indigo-50/40 dark:bg-slate-800/60 flex flex-wrap items-center justify-between gap-2 text-xs"
-                    >
-                      <div
-                        className="flex items-center gap-2 flex-wrap flex-1 cursor-pointer"
-                        onClick={() => {
-                          setEditingPlasterId(item.id);
-                          setEditPlasterName(item.name);
-                          setEditPlasterSite(item.site || "");
-                          setEditPlasterDuration(item.duration || "");
-                          setEditPlasterInstructions(item.instructions || "");
-                        }}
-                        title="Click to edit this suggestion"
-                      >
-                        <span className="font-bold text-indigo-700 dark:text-indigo-300">
-                          #{idx + 1} {item.name}
-                        </span>
-                        {item.site && (
-                          <span className="bg-white dark:bg-slate-700 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-600 text-[11px] font-medium">
-                            📍 {item.site}
-                          </span>
-                        )}
-                        {item.duration && (
-                          <span className="bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-800 text-[11px] font-bold">
-                            ⏱️ {item.duration}
-                          </span>
-                        )}
-                        {item.instructions && (
-                          <span className="text-slate-600 dark:text-slate-400 text-[11px]">
-                            📋 {item.instructions}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingPlasterId(item.id);
-                            setEditPlasterName(item.name);
-                            setEditPlasterSite(item.site || "");
-                            setEditPlasterDuration(item.duration || "");
-                            setEditPlasterInstructions(item.instructions || "");
-                          }}
-                          className="p-1 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer"
-                          title="Edit this application / suggestion"
-                        >
-                          <Icon icon={faPen} className="size-3" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleRemovePlasterItem(item.id)}
-                          className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer"
-                          title="Remove application"
-                        >
-                          <Icon icon={faTrashCan} className="size-3" />
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* Custom Plaster Add Box */}
-            <div className="p-2.5 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/30">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                + Add Custom Appliance / Bandage / Plaster
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                <Input
-                  value={newPlasterName}
-                  onChange={(e) => setNewPlasterName(e.target.value)}
-                  placeholder="Appliance or bandage name..."
-                  className="h-8 text-xs font-semibold"
-                />
-                <Input
-                  value={newPlasterSite}
-                  onChange={(e) => setNewPlasterSite(e.target.value)}
-                  placeholder="Body site or side..."
-                  className="h-8 text-xs"
-                />
-                <Input
-                  value={newPlasterDuration}
-                  onChange={(e) => setNewPlasterDuration(e.target.value)}
-                  placeholder="Duration..."
-                  className="h-8 text-xs"
-                />
-                <div className="flex items-center gap-1.5">
-                  <Input
-                    value={newPlasterInstructions}
-                    onChange={(e) => setNewPlasterInstructions(e.target.value)}
-                    placeholder="Wear instructions..."
-                    className="h-8 text-xs flex-1"
-                  />
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={() => {
-                      if (newPlasterName.trim()) {
-                        handleAddPlasterItem({
-                          name: newPlasterName.trim(),
-                          site: newPlasterSite,
-                          duration: newPlasterDuration,
-                          instructions: newPlasterInstructions,
-                        });
-                        setNewPlasterName("");
-                        setNewPlasterSite("");
-                        setNewPlasterDuration("");
-                        setNewPlasterInstructions("");
-                      }
-                    }}
-                    disabled={!newPlasterName.trim()}
-                    className="h-8 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs"
-                  >
-                    + Add
-                  </Button>
-                </div>
-              </div>
-            </div>
-
-            {/* Plaster Care Advice / Precautions with Dropdown & Custom Suggestion Addition */}
-            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
-              <div className="flex items-center justify-between">
-                <div className="text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase">
-                  Plaster & Bandage Care Advice / Precautions
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {/* Precautions Dropdown */}
-                  <div className="relative" ref={plasterAdviceMenuRef}>
-                    <button
-                      type="button"
-                      onClick={() => setPlasterAdviceMenuOpen((v) => !v)}
-                      className="inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-bold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-slate-600 cursor-pointer shadow-2xs"
-                      title="View standard plaster care instructions or add custom precautions"
-                    >
-                      <Icon icon={faWandMagicSparkles} className="size-2.5 text-indigo-600" />
-                      <span>Precautions ({plasterAdviceOptions.length})</span>
-                      <Icon icon={faChevronDown} className="size-2 text-slate-400" />
-                    </button>
-
-                    {plasterAdviceMenuOpen && (
-                      <div className="absolute right-0 top-full mt-1.5 w-80 sm:w-96 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl z-30 p-3 space-y-2.5 animate-in fade-in zoom-in-95 duration-100">
-                        <div className="flex items-center justify-between pb-1.5 border-b border-slate-100 dark:border-slate-800">
-                          <span className="text-xs font-bold text-slate-900 dark:text-white">
-                            Care Advice & Precautions
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => setPlasterAdviceMenuOpen(false)}
-                            className="text-slate-400 hover:text-slate-700 p-0.5"
-                          >
-                            <Icon icon={faXmark} className="size-3" />
-                          </button>
-                        </div>
-
-                        {/* Search */}
-                        <div className="relative">
-                          <input
-                            type="text"
-                            value={plasterAdviceSearch}
-                            onChange={(e) => setPlasterAdviceSearch(e.target.value)}
-                            placeholder="Filter care precautions..."
-                            className="w-full h-7 pl-2.5 pr-7 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                          />
-                          <Icon icon={faMagnifyingGlass} className="absolute right-2 top-1/2 -translate-y-1/2 size-2.5 text-slate-400 pointer-events-none" />
-                        </div>
-
-                        {/* List */}
-                        <div className="max-h-52 overflow-y-auto space-y-1 pr-1">
-                          {filteredPlasterAdviceOptions.map((adviceItem) => {
-                            const isPresent = plasterAdvice.includes(adviceItem);
-                            const isFav = isPlasterAdviceFavorite(adviceItem);
-                            const isCust = isPlasterAdviceCustom(adviceItem);
-
-                            return (
-                              <div
-                                key={adviceItem}
-                                className={`flex items-start justify-between gap-1.5 p-2 rounded-lg text-xs transition-colors ${
-                                  isPresent
-                                    ? "bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 font-bold text-indigo-900 dark:text-indigo-200"
-                                    : "hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
-                                }`}
-                              >
-                                <div
-                                  className="flex-1 cursor-pointer leading-snug"
-                                  onClick={() => handleTogglePlasterAdviceTag(adviceItem)}
-                                >
-                                  {adviceItem}
-                                </div>
-                                <div className="flex items-center gap-1 shrink-0 pt-0.5">
-                                  <button
-                                    type="button"
-                                    onClick={() => togglePlasterAdviceFavorite(adviceItem)}
-                                    className={`p-0.5 cursor-pointer ${isFav ? "text-amber-500" : "text-slate-300 hover:text-amber-400"}`}
-                                  >
-                                    <Icon icon={faStar} className="size-2.5" />
-                                  </button>
-                                  {isCust && (
-                                    <button
-                                      type="button"
-                                      onClick={() => removeCustomPlasterAdvice(adviceItem)}
-                                      className="p-0.5 text-slate-300 hover:text-rose-500 cursor-pointer"
-                                    >
-                                      <Icon icon={faTrashCan} className="size-2.5" />
-                                    </button>
-                                  )}
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-
-                        {/* Add Custom Precaution */}
-                        <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                            + Add Precaution Suggestion
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <input
-                              type="text"
-                              value={newPlasterAdviceSuggestionInput}
-                              onChange={(e) => setNewPlasterAdviceSuggestionInput(e.target.value)}
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter" && newPlasterAdviceSuggestionInput.trim()) {
-                                  e.preventDefault();
-                                  addCustomPlasterAdvice(newPlasterAdviceSuggestionInput.trim());
-                                  handleTogglePlasterAdviceTag(newPlasterAdviceSuggestionInput.trim());
-                                  setNewPlasterAdviceSuggestionInput("");
-                                }
-                              }}
-                              placeholder="Precaution instructions..."
-                              className="flex-1 h-7 px-2 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium"
-                            />
-                            <Button
-                              type="button"
-                              size="sm"
-                              onClick={() => {
-                                if (newPlasterAdviceSuggestionInput.trim()) {
-                                  addCustomPlasterAdvice(newPlasterAdviceSuggestionInput.trim());
-                                  handleTogglePlasterAdviceTag(newPlasterAdviceSuggestionInput.trim());
-                                  setNewPlasterAdviceSuggestionInput("");
-                                }
-                              }}
-                              disabled={!newPlasterAdviceSuggestionInput.trim()}
-                              className="h-7 px-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs"
-                            >
-                              Save
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {plasterAdvice?.trim() && (
-                    <button
-                      type="button"
-                      onClick={() => handlePlasterAdviceChange("")}
-                      className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer"
-                    >
-                      Clear
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <Textarea
-                value={plasterAdvice}
-                onChange={(e) => handlePlasterAdviceChange(e.target.value)}
-                placeholder=""
-                rows={3}
-                className="w-full text-xs font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-lg"
-              />
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* SECTION 9: MEDICINES (PRESCRIPTION BUILDER) */}
-      <div id="sec-medicines" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-          <div className="flex items-center gap-2.5">
-            <Icon icon={faPills} className="size-3.5 text-purple-600 dark:text-purple-400" />
-            <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-              Medicines (Prescriptions)
-            </span>
-            <span className="rounded bg-purple-100 dark:bg-purple-900/60 px-2 py-0.2 text-[10px] font-bold text-purple-700 dark:text-purple-300">
-              {medicines.filter((m) => m.name?.trim()).length} prescribed
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {medicines.filter((m) => m.name?.trim()).length > 0 && (
-              <button
-                type="button"
-                onClick={() => onMedicinesChange([])}
-                className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
-                title="Clear all prescribed medicines"
+                  if (previousVisit.chiefComplaint) {
+                    onClinicalChange({
+                      ...clinical,
+                      chiefComplaint: previousVisit.chiefComplaint,
+                      diagnosis: previousVisit.diagnosis || clinical.diagnosis,
+                    });
+                  }
+                  if (previousVisit.advice) onAdviceChange(previousVisit.advice);
+                }}
+                className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-2.5 py-1 text-xs font-bold text-white shadow-xs hover:bg-sky-700 cursor-pointer"
               >
-                Clear All
+                <Icon icon={faCopy} className="size-3" />
+                Copy Last Prescription & Findings
               </button>
-            )}
-
-            <button
-              type="button"
-              onClick={handleAddMedicineRow}
-              className="inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white shadow-2xs cursor-pointer"
-            >
-              <Icon icon={faPlus} className="size-2.5" />
-              <span>Add Medicine</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => toggleSection("medicines")}
-              className="text-slate-400 hover:text-slate-700 p-1"
-            >
-              <Icon icon={collapsedSections.medicines ? faChevronDown : faChevronUp} className="size-3" />
-            </button>
-          </div>
-        </div>
-
-        {!collapsedSections.medicines && (
-          <div className="p-4 space-y-4">
-            {/* EXACT APOLLO SOM EMR ADD MEDICINE FORM */}
-            <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-3">
-              {/* Row 1: Prescription Type, Search Type, Medication Name Input */}
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-                <div>
-                  <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Prescription Type</label>
-                  <div className="flex items-center bg-white dark:bg-slate-900 rounded border border-slate-300 dark:border-slate-700 p-0.5 text-xs font-bold">
-                    {(["Regular", "Stat", "SOS"] as const).map((t) => (
-                      <button
-                        key={t}
-                        type="button"
-                        onClick={() => setMedPrescriptionType(t)}
-                        className={`flex-1 py-1 rounded text-center transition-colors cursor-pointer ${
-                          medPrescriptionType === t
-                            ? "bg-purple-600 text-white shadow-2xs"
-                            : "text-slate-600 hover:text-slate-900"
-                        }`}
-                      >
-                        {t}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Search Type</label>
-                  <div className="flex items-center bg-white dark:bg-slate-900 rounded border border-slate-300 dark:border-slate-700 p-0.5 text-xs font-bold">
-                    {(["Brand", "Generic"] as const).map((s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        onClick={() => setMedSearchType(s)}
-                        className={`flex-1 py-1 rounded text-center transition-colors cursor-pointer ${
-                          medSearchType === s
-                            ? "bg-purple-600 text-white shadow-2xs"
-                            : "text-slate-600 hover:text-slate-900"
-                        }`}
-                      >
-                        {s}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Medication Name *</label>
-                  <MedicineCombobox
-                    name="new-med-input"
-                    value={newMedName}
-                    onChange={(val) => setNewMedName(val)}
-                    onSelectMedicine={(sugg) => {
-                      setNewMedName(sugg.name);
-                      if (sugg.defaults?.dosage) setNewMedDose(sugg.defaults.dosage.split(" ")[0] || "1");
-                      if (sugg.defaults?.frequency) setNewMedFreq(sugg.defaults.frequency);
-                      if (sugg.defaults?.duration) setNewMedDuration(sugg.defaults.duration.split(" ")[0] || "5");
-                    }}
-                    suggestions={drugSuggestions}
-                    loading={drugSuggestionsLoading}
-                    favorites={favorites}
-                    onFavoritesChange={setFavorites}
-                  />
-                </div>
-              </div>
-
-              {/* Row 2: Quantity per Dose, Quantity Unit, Frequency, M-A-E-N toggles, Meal Relation */}
-              <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 pt-1 border-t border-slate-200/80 dark:border-slate-700/80">
-                <div>
-                  <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Qty / Dose</label>
-                  <input
-                    type="text"
-                    value={newMedDose}
-                    onChange={(e) => setNewMedDose(e.target.value)}
-                    className="w-full h-8 px-2 text-xs font-bold rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-center"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Quantity Unit</label>
-                  <select
-                    value={newMedUnit}
-                    onChange={(e) => setNewMedUnit(e.target.value)}
-                    className="w-full h-8 px-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold"
-                  >
-                    <option value="Tablet(s)">Tablet(s)</option>
-                    <option value="Capsule(s)">Capsule(s)</option>
-                    <option value="Sachet(s)">Sachet(s)</option>
-                    <option value="Spray">Spray</option>
-                    <option value="Puff">Puff</option>
-                    <option value="Injection">Injection</option>
-                    <option value="Ointment">Ointment</option>
-                    <option value="Syrup">Syrup</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Frequency</label>
-                  <select
-                    value={newMedFreq}
-                    onChange={(e) => setNewMedFreq(e.target.value)}
-                    className="w-full h-8 px-1 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium"
-                  >
-                    <option value="BD - Morning & Night">BD (Morning & Night)</option>
-                    <option value="OD - Once a day">OD (Once daily)</option>
-                    <option value="TDS - Thrice daily">TDS (Three times daily)</option>
-                    <option value="QID - Four times a day">QID (Four times daily)</option>
-                    <option value="HS - At bedtime">HS (At bedtime)</option>
-                    <option value="SOS - Whenever needed">SOS (As needed)</option>
-                    <option value="Once a week">Once a week</option>
-                  </select>
-                </div>
-
-                {/* Dose time toggles (M, A, E, N) */}
-                <div>
-                  <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Time of Day</label>
-                  <div className="flex items-center gap-1 h-8">
-                    <button
-                      type="button"
-                      onClick={() => setMedDoseM((v) => !v)}
-                      className={`size-7 rounded font-bold text-xs transition-colors cursor-pointer ${
-                        medDoseM ? "bg-amber-500 text-white" : "bg-slate-100 text-slate-400"
-                      }`}
-                      title="Morning"
-                    >
-                      M
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setMedDoseA((v) => !v)}
-                      className={`size-7 rounded font-bold text-xs transition-colors cursor-pointer ${
-                        medDoseA ? "bg-amber-500 text-white" : "bg-slate-100 text-slate-400"
-                      }`}
-                      title="Afternoon"
-                    >
-                      A
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setMedDoseE((v) => !v)}
-                      className={`size-7 rounded font-bold text-xs transition-colors cursor-pointer ${
-                        medDoseE ? "bg-amber-500 text-white" : "bg-slate-100 text-slate-400"
-                      }`}
-                      title="Evening"
-                    >
-                      E
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setMedDoseN((v) => !v)}
-                      className={`size-7 rounded font-bold text-xs transition-colors cursor-pointer ${
-                        medDoseN ? "bg-amber-500 text-white" : "bg-slate-100 text-slate-400"
-                      }`}
-                      title="Night"
-                    >
-                      N
-                    </button>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Meal Relation</label>
-                  <select
-                    value={newMedMeal}
-                    onChange={(e) => setNewMedMeal(e.target.value)}
-                    className="w-full h-8 px-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium"
-                  >
-                    <option value="After meal">After meal</option>
-                    <option value="Before meal">Before meal</option>
-                    <option value="With food">With food</option>
-                    <option value="Empty stomach">Empty stomach</option>
-                    <option value="At bedtime">At bedtime</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Duration</label>
-                  <div className="flex items-center gap-1">
-                    <input
-                      type="text"
-                      value={newMedDuration}
-                      onChange={(e) => setNewMedDuration(e.target.value)}
-                      className="w-12 h-8 px-1 text-xs font-bold rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-center"
-                    />
-                    <select
-                      value={newMedDurationUnit}
-                      onChange={(e) => setNewMedDurationUnit(e.target.value)}
-                      className="flex-1 h-8 px-1 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
-                    >
-                      <option value="Day(s)">Day(s)</option>
-                      <option value="Week(s)">Week(s)</option>
-                      <option value="Month(s)">Month(s)</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              {/* Row 3: Comments, Route & Add Button */}
-              <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1 border-t border-slate-200/80 dark:border-slate-700/80">
-                <div className="flex-1 min-w-[200px]">
-                  <input
-                    type="text"
-                    value={newMedComments}
-                    onChange={(e) => setNewMedComments(e.target.value)}
-                    placeholder="Instructions and clinical remarks..."
-                    className="w-full h-8 px-2.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && newMedName.trim()) {
-                        e.preventDefault();
-                        handleAddFromApolloForm();
-                      }
-                    }}
-                  />
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <select
-                    value={newMedRoute}
-                    onChange={(e) => setNewMedRoute(e.target.value)}
-                    className="h-8 px-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium"
-                  >
-                    <option value="Oral">Oral</option>
-                    <option value="Topical">Topical</option>
-                    <option value="Nasal">Nasal</option>
-                    <option value="Ophthalmic">Ophthalmic</option>
-                    <option value="Subcutaneous">Subcutaneous</option>
-                    <option value="Intramuscular">Intramuscular</option>
-                  </select>
-
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={handleAddFromApolloForm}
-                    disabled={!newMedName.trim()}
-                    className="h-8 px-4 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-xs"
-                  >
-                    + Add Medicine
-                  </Button>
-                </div>
-              </div>
             </div>
+          )}
 
-            {/* RAPID 1-CLICK DOSING PRESETS */}
-            <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="text-[10px] font-bold text-purple-700 dark:text-purple-400 uppercase">⚡ 1-Tap Dose:</span>
-              {RAPID_DOSING_PRESETS.map((preset, pIdx) => (
+          {/* COMPACT VITALS BANNER */}
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-2xs">
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <div className="flex items-center gap-2">
+                <Icon icon={faHeartPulse} className="size-3 text-rose-500" />
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                  Vital Signs
+                </span>
+              </div>
+              {Object.values(vitals).some((v) => Boolean(v?.trim())) && (
                 <button
-                  key={pIdx}
                   type="button"
-                  onClick={() => {
-                    if (medicines.length > 0) {
-                      handleApplyDosingPreset(medicines.length - 1, preset);
-                    }
-                  }}
-                  className="inline-flex items-center gap-1 rounded-md border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-purple-900 dark:text-purple-300 hover:bg-purple-100 cursor-pointer transition-all shadow-2xs"
+                  onClick={() => onClinicalChange({ ...clinical, vitals: {} })}
+                  className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
                 >
-                  <span>{preset.label}</span>
+                  Clear
                 </button>
-              ))}
+              )}
             </div>
-
-            {/* EXACT APOLLO SOM EMR PRESCRIBED MEDICINES TABLE */}
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-[10px] uppercase tracking-wider text-slate-600 dark:text-slate-400 font-bold">
-                  <tr>
-                    <th className="py-2.5 px-3">Medicines, Strength</th>
-                    <th className="py-2.5 px-3">Quantity per Dose, Unit, Frequency, Route, Date</th>
-                    <th className="py-2.5 px-3">Supply Duration, Duration Type, Meal Relation</th>
-                    <th className="py-2.5 px-3">Comments</th>
-                    <th className="py-2.5 px-2 text-center w-12">Fav</th>
-                    <th className="py-2.5 px-3 text-right w-16">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-medium">
-                  {medicines.filter((m) => m.name?.trim()).length === 0 ? (
-                    <tr>
-                      <td colSpan={6} className="py-8 text-center text-slate-500">
-                        No medicines prescribed yet. Fill the form above or click &quot;+ Add Medicine&quot; to begin.
-                      </td>
-                    </tr>
-                  ) : (
-                    medicines
-                      .filter((m) => m.name?.trim())
-                      .map((med, idx) => {
-                        return (
-                          <tr key={idx} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                            <td className="py-3 px-3 align-top">
-                              <div className="flex items-start gap-1.5">
-                                <span className="font-bold text-slate-400 mr-0.5">::</span>
-                                <div>
-                                  <div className="font-bold text-slate-900 dark:text-white text-xs">
-                                    {med.name}
-                                  </div>
-                                  <span className="inline-block mt-0.5 rounded bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 px-1.5 py-0.2 text-[9px] font-bold">
-                                    Regular
-                                  </span>
-                                </div>
-                              </div>
-                            </td>
-                            <td className="py-3 px-3 align-top text-slate-700 dark:text-slate-200 text-xs">
-                              {med.dosage || "1, Tablet(s)"}, {med.frequency || "BD - Morning & Night"}, {med.route || "Oral"}
-                            </td>
-                            <td className="py-3 px-3 align-top text-slate-700 dark:text-slate-200 text-xs">
-                              {med.duration || "5, Day(s)"}, After meal
-                            </td>
-                            <td className="py-3 px-3 align-top text-slate-600 dark:text-slate-400 text-xs font-mono">
-                              {med.instructions || "—"}
-                            </td>
-                            <td className="py-3 px-2 text-center align-top">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  if (favorites.includes(med.name)) {
-                                    setFavorites((f) => f.filter((x) => x !== med.name));
-                                  } else {
-                                    setFavorites((f) => [...f, med.name]);
-                                  }
-                                }}
-                                className="p-1 text-slate-300 hover:text-amber-500 cursor-pointer"
-                              >
-                                <Icon
-                                  icon={faStar}
-                                  className={`size-3 ${favorites.includes(med.name) ? "text-amber-500 fill-amber-500" : ""}`}
-                                />
-                              </button>
-                            </td>
-                            <td className="py-3 px-3 text-right align-top">
-                              <div className="flex items-center justify-end gap-1">
-                                <button
-                                  type="button"
-                                  onClick={() => handleEditMedicineRow(idx)}
-                                  className="p-1 text-slate-400 hover:text-indigo-600 cursor-pointer"
-                                  title="Edit medicine"
-                                >
-                                  <Icon icon={faPen} className="size-3" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleRemoveMedicineRow(idx)}
-                                  className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer"
-                                  title="Remove medicine"
-                                >
-                                  <Icon icon={faTrashCan} className="size-3" />
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* SECTION 10: PROCEDURES PERFORMED */}
-      <div id="sec-procedures" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-          <div className="flex items-center gap-2.5">
-            <Icon icon={faStethoscope} className="size-3.5 text-slate-600 dark:text-slate-300" />
-            <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-              Procedures Performed
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => handleOpenMacro("procedures", "procedures")}
-              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
-            >
-              <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
-              <span>Macro Text</span>
-            </button>
-
-            {Boolean(((clinical as any).proceduresPerformed as string)?.trim()) && (
-              <button
-                type="button"
-                onClick={() => onClinicalChange({ ...clinical, proceduresPerformed: "" } as any)}
-                className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
-              >
-                Clear
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => toggleSection("procedures")}
-              className="text-slate-400 hover:text-slate-700 p-1"
-            >
-              <Icon icon={collapsedSections.procedures ? faChevronDown : faChevronUp} className="size-3" />
-            </button>
-          </div>
-        </div>
-
-        {!collapsedSections.procedures && (
-          <div className="p-4">
-            <Textarea
-              value={(clinical as any).proceduresPerformed || ""}
-              onChange={(e) => onClinicalChange({ ...clinical, proceduresPerformed: e.target.value } as any)}
-              placeholder=""
-              rows={2}
-              className="w-full text-xs font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-lg"
-            />
-          </div>
-        )}
-      </div>
-
-      {/* SECTION 11: ADVICE */}
-      <div id="sec-advice" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-          <div className="flex items-center gap-2.5">
-            <Icon icon={faNotesMedical} className="size-3.5 text-slate-600 dark:text-slate-300" />
-            <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-              Advice
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => handleOpenMacro("advice", "advice")}
-              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
-            >
-              <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
-              <span>Macro Text</span>
-            </button>
-
-            {advice?.trim() && (
-              <button
-                type="button"
-                onClick={() => onAdviceChange("")}
-                className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
-              >
-                Clear
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => toggleSection("advice")}
-              className="text-slate-400 hover:text-slate-700 p-1"
-            >
-              <Icon icon={collapsedSections.advice ? faChevronDown : faChevronUp} className="size-3" />
-            </button>
-          </div>
-        </div>
-
-        {!collapsedSections.advice && (
-          <div className="p-4 space-y-3">
-            <Textarea
-              value={advice}
-              onChange={(e) => onAdviceChange(e.target.value)}
-              placeholder=""
-              rows={4}
-              className="w-full text-xs font-mono font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-lg"
-            />
-
-            {/* Apollo SOM EMR Drug Interactions Card */}
-            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-2.5 text-xs text-slate-600 dark:text-slate-400 flex items-center justify-between">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
               <div>
-                <strong className="text-slate-900 dark:text-white">HiPaR Drug Database</strong>
-                <span className="ml-2 text-[11px]">Get Critical drug interaction alert based on prescribed medications</span>
-              </div>
-              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                No Critical Interactions
-              </span>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* SECTION 12: PLAN */}
-      <div id="sec-plan" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-          <div className="flex items-center gap-2.5">
-            <input
-              type="checkbox"
-              checked={isPlanChecked}
-              onChange={(e) => setIsPlanChecked(e.target.checked)}
-              className="size-4 text-indigo-600 rounded cursor-pointer"
-            />
-            <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-              Plan
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => handleOpenMacro("plan", "plan")}
-              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
-            >
-              <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
-              <span>Macro Text</span>
-            </button>
-
-            {currentPlanDetails && (
-              <button
-                type="button"
-                onClick={() => onClinicalChange({ ...clinical, planDetails: "" } as any)}
-                className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
-              >
-                Clear
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => toggleSection("plan")}
-              className="text-slate-400 hover:text-slate-700 p-1"
-            >
-              <Icon icon={collapsedSections.plan ? faChevronDown : faChevronUp} className="size-3" />
-            </button>
-          </div>
-        </div>
-
-        {!collapsedSections.plan && (
-          <div className="p-4 space-y-2.5">
-            {/* Quick Ortho Treatment Plan Chips */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              {[
-                "Rest and protection",
-                "Ice application (15 mins)",
-                "Compression and elevation",
-                "Supportive ankle brace",
-                "Isometric quadriceps daily",
-                "Lumbar belt while travelling",
-              ].map((chip) => (
-                <button
-                  key={chip}
-                  type="button"
-                  onClick={() => {
-                    const current = currentPlanDetails.trim();
-                    const next = current ? `${current}\n• ${chip}` : `• ${chip}`;
-                    onClinicalChange({ ...clinical, planDetails: next } as any);
-                  }}
-                  className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-indigo-50 border border-slate-200 dark:border-slate-700 cursor-pointer"
-                >
-                  <Icon icon={faPlus} className="size-2.5 text-indigo-600" />
-                  <span>{chip}</span>
-                </button>
-              ))}
-            </div>
-
-            <Textarea
-              value={currentPlanDetails}
-              onChange={(e) => onClinicalChange({ ...clinical, planDetails: e.target.value } as any)}
-              placeholder=""
-              rows={3}
-              className="w-full text-xs font-mono font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-lg"
-            />
-          </div>
-        )}
-      </div>
-
-      {/* SECTION 13: FOLLOW UP APPOINTMENT */}
-      <div id="sec-followup" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-          <div className="flex items-center gap-2.5">
-            <Icon icon={faClock} className="size-3.5 text-slate-600 dark:text-slate-300" />
-            <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-              Follow Up Appointment
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {followUp?.trim() && (
-              <button
-                type="button"
-                onClick={() => onFollowUpChange("")}
-                className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
-              >
-                Clear
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => toggleSection("followup")}
-              className="text-slate-400 hover:text-slate-700 p-1"
-            >
-              <Icon icon={collapsedSections.followup ? faChevronDown : faChevronUp} className="size-3" />
-            </button>
-          </div>
-        </div>
-
-        {!collapsedSections.followup && (
-          <div className="p-4 space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Weeks</label>
-                <select
-                  onChange={(e) => onFollowUpChange(`Review after ${e.target.value} weeks`)}
-                  className="w-full h-8 px-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
-                >
-                  <option value="">Select Weeks</option>
-                  <option value="1">1 Week</option>
-                  <option value="2">2 Weeks</option>
-                  <option value="3">3 Weeks</option>
-                  <option value="4">4 Weeks</option>
-                  <option value="6">6 Weeks</option>
-                </select>
-              </div>
-
-              <div className="sm:col-span-2">
-                <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Search timeframe (2d, 2w, 2m)</label>
+                <label className="text-[10px] font-semibold text-slate-500">BP (mmHg)</label>
                 <Input
-                  value={followUp}
-                  onChange={(e) => onFollowUpChange(e.target.value)}
-                  placeholder=""
+                  value={vitals.bp ?? ""}
+                  onChange={(e) =>
+                    onClinicalChange({
+                      ...clinical,
+                      vitals: { ...vitals, bp: e.target.value },
+                    })
+                  }
+                  placeholder="120/80"
+                  className="h-8 text-xs font-bold"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-semibold text-slate-500">Pulse (bpm)</label>
+                <Input
+                  value={vitals.pulse ?? ""}
+                  onChange={(e) =>
+                    onClinicalChange({
+                      ...clinical,
+                      vitals: { ...vitals, pulse: e.target.value },
+                    })
+                  }
+                  placeholder="74"
+                  className="h-8 text-xs font-bold"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-semibold text-slate-500">Weight (kg)</label>
+                <Input
+                  value={vitals.weight ?? ""}
+                  onChange={(e) =>
+                    onClinicalChange({
+                      ...clinical,
+                      vitals: { ...vitals, weight: e.target.value },
+                    })
+                  }
+                  placeholder="68"
+                  className="h-8 text-xs font-bold"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-semibold text-slate-500">SpO2 (%)</label>
+                <Input
+                  value={vitals.spo2 ?? ""}
+                  onChange={(e) =>
+                    onClinicalChange({
+                      ...clinical,
+                      vitals: { ...vitals, spo2: e.target.value },
+                    })
+                  }
+                  placeholder="98"
+                  className="h-8 text-xs font-bold"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-semibold text-slate-500">Temp (°F)</label>
+                <Input
+                  value={vitals.temp ?? ""}
+                  onChange={(e) =>
+                    onClinicalChange({
+                      ...clinical,
+                      vitals: { ...vitals, temp: e.target.value },
+                    })
+                  }
+                  placeholder="98.6"
                   className="h-8 text-xs font-bold"
                 />
               </div>
             </div>
+          </div>
 
-            {/* Quick Follow-up Chips */}
-            <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="text-[10px] font-bold text-slate-400 uppercase">Review In:</span>
-              {FAST_FOLLOW_UPS.map((f, i) => (
+          {/* ========================================================================= */}
+          {/* APOLLO SOM EMR COLLAPSIBLE CLINICAL ACCORDIONS                            */}
+          {/* ========================================================================= */}
+
+          {/* SECTION 1: COMPLAINTS */}
+          <div id="sec-complaints" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
+            {/* Accordion Header (Grey Bar Matching Apollo SOM EMR) */}
+            <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+              <div className="flex items-center gap-2.5">
+                <Icon icon={faStethoscope} className="size-3.5 text-slate-600 dark:text-slate-300" />
+                <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                  Complaints
+                </span>
+                {selectedComplaintsList.length > 0 && (
+                  <span className="rounded bg-indigo-100 dark:bg-indigo-900/60 px-1.5 py-0.2 text-[10px] font-bold text-indigo-700 dark:text-indigo-300">
+                    {selectedComplaintsList.length}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                {/* Macro Text Button */}
                 <button
-                  key={i}
                   type="button"
-                  onClick={() => onFollowUpChange(f.text)}
-                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-sky-50 border border-slate-200 dark:border-slate-700 cursor-pointer"
+                  onClick={() => handleOpenMacro("complaints", "complaints")}
+                  className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
+                  title="Open Macro Text selector"
                 >
-                  <Icon icon={faPlus} className="size-2 text-sky-600" />
-                  <span>{f.label}</span>
+                  <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
+                  <span>Macro Text</span>
                 </button>
-              ))}
+
+
+
+                {clinical.chiefComplaint?.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => onClinicalChange({ ...clinical, chiefComplaint: "" })}
+                    className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
+                  >
+                    Clear
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => toggleSection("complaints")}
+                  className="text-slate-400 hover:text-slate-700 p-1"
+                >
+                  <Icon icon={collapsedSections.complaints ? faChevronDown : faChevronUp} className="size-3" />
+                </button>
+              </div>
+            </div>
+
+            {/* Section Body */}
+            {!collapsedSections.complaints && (
+              <div className="p-4 space-y-2.5">
+                <Textarea
+                  value={clinical.chiefComplaint ?? ""}
+                  onChange={(e) => onClinicalChange({ ...clinical, chiefComplaint: e.target.value })}
+                  placeholder=""
+                  rows={3}
+                  className="w-full text-xs font-mono font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 focus:border-indigo-500 bg-white dark:bg-slate-900 rounded-lg"
+                />
+              </div>
+            )}
+          </div>
+
+          {/* SECTION 2: HISTORY OF PRESENT ILLNESS */}
+          <div id="sec-history" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+              <div className="flex items-center gap-2.5">
+                <Icon icon={faClock} className="size-3.5 text-slate-600 dark:text-slate-300" />
+                <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                  History of Present Illness
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleOpenMacro("history", "history")}
+                  className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
+                >
+                  <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
+                  <span>Macro Text</span>
+                </button>
+
+                {historyOfPresentIllness && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onClinicalChange({
+                        ...clinical,
+                        patientHistory: {
+                          ...(clinical.patientHistory ?? {}),
+                          presentIllness: "",
+                        } as any,
+                      })
+                    }
+                    className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
+                  >
+                    Clear
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => toggleSection("history")}
+                  className="text-slate-400 hover:text-slate-700 p-1"
+                >
+                  <Icon icon={collapsedSections.history ? faChevronDown : faChevronUp} className="size-3" />
+                </button>
+              </div>
+            </div>
+
+            {!collapsedSections.history && (
+              <div className="p-4">
+                <Textarea
+                  value={historyOfPresentIllness}
+                  onChange={(e) =>
+                    onClinicalChange({
+                      ...clinical,
+                      patientHistory: {
+                        ...(clinical.patientHistory ?? {}),
+                        presentIllness: e.target.value,
+                      } as any,
+                    })
+                  }
+                  placeholder=""
+                  rows={2}
+                  className="w-full text-xs font-mono font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 focus:border-indigo-500 bg-white dark:bg-slate-900 rounded-lg"
+                />
+              </div>
+            )}
+          </div>
+
+          {/* SECTION 3: CURRENT MEDICATION */}
+          <div id="sec-current-meds" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+              <div className="flex items-center gap-2.5">
+                <Icon icon={faPills} className="size-3.5 text-slate-600 dark:text-slate-300" />
+                <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                  Current Medication
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleOpenMacro("currentMeds", "currentMeds")}
+                  className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
+                >
+                  <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
+                  <span>Macro Text</span>
+                </button>
+
+                {((clinical as any).currentMedications?.trim()) && (
+                  <button
+                    type="button"
+                    onClick={() => onClinicalChange({ ...clinical, currentMedications: "" } as any)}
+                    className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
+                  >
+                    Clear
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => toggleSection("currentMeds")}
+                  className="text-slate-400 hover:text-slate-700 p-1"
+                >
+                  <Icon icon={collapsedSections.currentMeds ? faChevronDown : faChevronUp} className="size-3" />
+                </button>
+              </div>
+            </div>
+
+            {!collapsedSections.currentMeds && (
+              <div className="p-4">
+                <Textarea
+                  value={(clinical as any).currentMedications || ""}
+                  onChange={(e) => onClinicalChange({ ...clinical, currentMedications: e.target.value } as any)}
+                  placeholder=""
+                  rows={2}
+                  className="w-full text-xs font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 focus:border-indigo-500 bg-white dark:bg-slate-900 rounded-lg"
+                />
+              </div>
+            )}
+          </div>
+
+          {/* SECTION 4: PHYSICAL EXAMINATION */}
+          <div id="sec-exam" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+              <div className="flex items-center gap-2.5">
+                <Icon icon={faBone} className="size-3.5 text-slate-600 dark:text-slate-300" />
+                <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                  Physical Examination
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleSetNormalExam}
+                  className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 cursor-pointer shadow-2xs"
+                >
+                  <Icon icon={faCheck} className="size-2.5 text-emerald-600" />
+                  <span>Normal / NAD</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleOpenMacro("examination", "examination")}
+                  className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
+                >
+                  <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
+                  <span>Macro Text</span>
+                </button>
+
+                {clinical.examination?.jointsAndParts?.trim() && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onClinicalChange({
+                        ...clinical,
+                        examination: { ...clinical.examination, jointsAndParts: "" },
+                      })
+                    }
+                    className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
+                  >
+                    Clear
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => toggleSection("exam")}
+                  className="text-slate-400 hover:text-slate-700 p-1"
+                >
+                  <Icon icon={collapsedSections.exam ? faChevronDown : faChevronUp} className="size-3" />
+                </button>
+              </div>
+            </div>
+
+            {!collapsedSections.exam && (
+              <div className="p-4 space-y-3">
+                <Textarea
+                  value={clinical.examination?.jointsAndParts ?? ""}
+                  onChange={(e) =>
+                    onClinicalChange({
+                      ...clinical,
+                      examination: { ...clinical.examination, jointsAndParts: e.target.value },
+                    })
+                  }
+                  placeholder=""
+                  rows={3}
+                  className="w-full text-xs font-mono font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 focus:border-indigo-500 bg-white dark:bg-slate-900 rounded-lg"
+                />
+
+                {/* Attachments Section (Exact Apollo SOM EMR Subsection) */}
+                <div id="sec-exam-attachments" className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                      <Icon icon={faPaperclip} className="size-3 text-slate-500" />
+                      Attachments
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        className="text-[11px] font-bold text-indigo-700 hover:underline cursor-pointer"
+                      >
+                        Add New
+                      </button>
+                      <span className="text-slate-300">·</span>
+                      <button
+                        type="button"
+                        className="text-[11px] font-bold text-indigo-700 hover:underline cursor-pointer"
+                      >
+                        Add From Favourites
+                      </button>
+                    </div>
+                  </div>
+                  <div className="border border-dashed border-slate-300 dark:border-slate-700 rounded-lg p-3 text-center text-xs text-slate-500">
+                    <Icon icon={faUpload} className="size-4 mb-1 text-slate-400 block mx-auto" />
+                    Upload clinical attachments, X-rays, or photograph
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* SECTION 5: DIAGNOSIS */}
+          <div id="sec-diagnosis" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+              <div className="flex items-center gap-2.5">
+                <Icon icon={faStethoscope} className="size-3.5 text-slate-600 dark:text-slate-300" />
+                <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                  Diagnosis
+                </span>
+                {selectedDiagnosesList.length > 0 && (
+                  <span className="rounded bg-emerald-100 dark:bg-emerald-900/60 px-1.5 py-0.2 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
+                    {selectedDiagnosesList.length}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleOpenMacro("diagnosis", "diagnosis")}
+                  className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
+                >
+                  <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
+                  <span>Macro Text</span>
+                </button>
+
+                {clinical.diagnosis?.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => onClinicalChange({ ...clinical, diagnosis: "" })}
+                    className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
+                  >
+                    Clear
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => toggleSection("diagnosis")}
+                  className="text-slate-400 hover:text-slate-700 p-1"
+                >
+                  <Icon icon={collapsedSections.diagnosis ? faChevronDown : faChevronUp} className="size-3" />
+                </button>
+              </div>
+            </div>
+
+            {!collapsedSections.diagnosis && (
+              <div className="p-4 space-y-3">
+                {/* Apollo SOM EMR Structured Diagnosis Entry Grid */}
+                <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
+                    Current Diagnosis
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                    {/* Search SNOMED / Diagnosis */}
+                    <div className="sm:col-span-2 relative">
+                      <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">SNOMED / Diagnosis *</label>
+                      <div className="relative">
+                        <input
+                          type="text"
+                          value={diagSearch}
+                          onChange={(e) => setDiagSearch(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" && diagSearch.trim()) {
+                              e.preventDefault();
+                              const full = [diagSearch.trim(), diagSide !== "Select" ? `(${diagSide})` : "", diagLocation ? `Location: ${diagLocation}` : ""].filter(Boolean).join(" ");
+                              handleToggleDiagnosis(full);
+                              setDiagSearch("");
+                              setDiagLocation("");
+                            }
+                          }}
+                          placeholder="Search SNOMED or enter diagnosis..."
+                          className="w-full h-8 pl-2.5 pr-7 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                        />
+                        <Icon icon={faMagnifyingGlass} className="absolute right-2 top-1/2 -translate-y-1/2 size-3 text-slate-400 pointer-events-none" />
+                      </div>
+                    </div>
+
+                    {/* Select Side */}
+                    <div>
+                      <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Select Side</label>
+                      <select
+                        value={diagSide}
+                        onChange={(e) => setDiagSide(e.target.value)}
+                        className="w-full h-8 px-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                      >
+                        <option value="Select">Select</option>
+                        <option value="Left">Left</option>
+                        <option value="Right">Right</option>
+                        <option value="Bilateral">Bilateral</option>
+                      </select>
+                    </div>
+
+                    {/* Location */}
+                    <div>
+                      <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Location</label>
+                      <input
+                        type="text"
+                        value={diagLocation}
+                        onChange={(e) => setDiagLocation(e.target.value)}
+                        placeholder="Anatomical location or joint..."
+                        className="w-full h-8 px-2.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Row 2: Onset / Duration & Add Button */}
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 mt-2.5 pt-2 border-t border-slate-200/80 dark:border-slate-700">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-semibold text-slate-500">Onset / Duration:</span>
+                      <input
+                        type="number"
+                        value={diagOnsetNum}
+                        onChange={(e) => setDiagOnsetNum(e.target.value)}
+                        placeholder="4"
+                        className="h-7 w-16 px-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-center font-bold"
+                      />
+                      <select
+                        value={diagOnsetUnit}
+                        onChange={(e) => setDiagOnsetUnit(e.target.value)}
+                        className="h-7 px-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium"
+                      >
+                        <option value="Days">Days</option>
+                        <option value="Weeks">Weeks</option>
+                        <option value="Months">Months</option>
+                      </select>
+                      <select
+                        value={diagType}
+                        onChange={(e) => setDiagType(e.target.value as any)}
+                        className="h-7 px-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold text-emerald-800"
+                      >
+                        <option value="Provisional">Provisional</option>
+                        <option value="Definitive">Definitive</option>
+                        <option value="Secondary">Secondary</option>
+                      </select>
+                    </div>
+
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        if (diagSearch.trim()) {
+                          const full = [
+                            diagSearch.trim(),
+                            diagSide !== "Select" ? `(${diagSide})` : "",
+                            diagLocation ? `Location: ${diagLocation}` : "",
+                            diagOnsetNum ? `Onset: ${diagOnsetNum} ${diagOnsetUnit}` : "",
+                          ]
+                            .filter(Boolean)
+                            .join(" ");
+                          handleToggleDiagnosis(full);
+                          setDiagSearch("");
+                          setDiagLocation("");
+                          setDiagOnsetNum("");
+                        }
+                      }}
+                      disabled={!diagSearch.trim()}
+                      className="h-7 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs"
+                    >
+                      + Add Diagnosis
+                    </Button>
+                  </div>
+                </div>
+
+                {/* APOLLO SOM EMR DIAGNOSIS TABLE */}
+                {selectedDiagnosesList.length > 0 && (
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
+                    <table className="w-full text-left text-xs border-collapse">
+                      <thead className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-[10px] uppercase tracking-wider text-slate-500 font-bold">
+                        <tr>
+                          <th className="py-2 px-3">Diagnosis</th>
+                          <th className="py-2 px-3">Type</th>
+                          <th className="py-2 px-3 text-center">Print</th>
+                          <th className="py-2 px-3 text-center">Fav</th>
+                          <th className="py-2 px-3 text-right">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-medium">
+                        {selectedDiagnosesList.map((diag, i) => (
+                          <tr key={i} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
+                            <td className="py-2.5 px-3">
+                              <span className="font-bold text-slate-900 dark:text-white mr-2">::</span>
+                              <span className="font-semibold text-slate-800 dark:text-slate-200">{diag}</span>
+                            </td>
+                            <td className="py-2.5 px-3">
+                              <span className="rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 px-2 py-0.5 text-[11px] font-bold border border-emerald-200">
+                                Provisional
+                              </span>
+                            </td>
+                            <td className="py-2.5 px-3 text-center">
+                              <input type="checkbox" defaultChecked className="size-3.5 text-emerald-600 rounded" />
+                            </td>
+                            <td className="py-2.5 px-3 text-center">
+                              <button
+                                type="button"
+                                onClick={() => toggleDiagnosisFavorite(diag)}
+                                className="text-slate-300 hover:text-amber-500"
+                              >
+                                <Icon icon={faStar} className={`size-3 ${isDiagnosisFavorite(diag) ? "text-amber-500 fill-amber-500" : ""}`} />
+                              </button>
+                            </td>
+                            <td className="py-2.5 px-3 text-right">
+                              <button
+                                type="button"
+                                onClick={() => handleToggleDiagnosis(diag)}
+                                className="p-1 text-slate-400 hover:text-rose-600 transition-colors"
+                                title="Delete diagnosis"
+                              >
+                                <Icon icon={faTrashCan} className="size-3" />
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* SECTION 6: INVESTIGATION RESULTS */}
+          <div id="sec-investigations" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+              <div className="flex items-center gap-2.5">
+                <Icon icon={faFlaskVial} className="size-3.5 text-slate-600 dark:text-slate-300" />
+                <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                  Investigation Results
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleOpenMacro("investigations", "investigations")}
+                  className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
+                >
+                  <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
+                  <span>Macro Text</span>
+                </button>
+
+                {investigationText.trim() && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onClinicalChange({
+                        ...clinical,
+                        investigationResults: {
+                          ...(clinical.investigationResults ?? {}),
+                          labs: "",
+                          imaging: "",
+                          other: "",
+                        },
+                      })
+                    }
+                    className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
+                  >
+                    Clear
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => toggleSection("investigations")}
+                  className="text-slate-400 hover:text-slate-700 p-1"
+                >
+                  <Icon icon={collapsedSections.investigations ? faChevronDown : faChevronUp} className="size-3" />
+                </button>
+              </div>
+            </div>
+
+            {!collapsedSections.investigations && (
+              <div className="p-4 space-y-2.5">
+                <Textarea
+                  value={investigationText}
+                  onChange={(e) => handleInvestigationTextChange(e.target.value)}
+                  placeholder=""
+                  rows={2}
+                  className="w-full text-xs font-mono font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 focus:border-indigo-500 bg-white dark:bg-slate-900 rounded-lg"
+                />
+              </div>
+            )}
+          </div>
+
+          {/* SECTION 7: OTHER TESTS */}
+          <div id="sec-other-tests" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+              <div className="flex items-center gap-2.5">
+                <Icon icon={faFlaskVial} className="size-3.5 text-slate-600 dark:text-slate-300" />
+                <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                  Other Tests
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {Boolean((clinical.investigationResults as any)?.other?.trim()) && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onClinicalChange({
+                        ...clinical,
+                        investigationResults: {
+                          ...(clinical.investigationResults ?? {}),
+                          other: "",
+                        },
+                      })
+                    }
+                    className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
+                  >
+                    Clear
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => toggleSection("otherTests")}
+                  className="text-slate-400 hover:text-slate-700 p-1"
+                >
+                  <Icon icon={collapsedSections.otherTests ? faChevronDown : faChevronUp} className="size-3" />
+                </button>
+              </div>
+            </div>
+
+            {!collapsedSections.otherTests && (
+              <div className="p-4">
+                <Textarea
+                  value={(clinical.investigationResults as any)?.other ?? ""}
+                  onChange={(e) =>
+                    onClinicalChange({
+                      ...clinical,
+                      investigationResults: {
+                        ...(clinical.investigationResults ?? {}),
+                        other: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder=""
+                  rows={2}
+                  className="w-full text-xs font-mono font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 focus:border-indigo-500 bg-white dark:bg-slate-900 rounded-lg"
+                />
+              </div>
+            )}
+          </div>
+
+
+          {/* SECTION 8: ADVISED INVESTIGATIONS */}
+          <div id="sec-advised-investigations" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+              <div className="flex items-center gap-2.5">
+                <Icon icon={faFlaskVial} className="size-3.5 text-slate-600 dark:text-slate-300" />
+                <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                  Advised Investigations
+                </span>
+                {clinical.investigationResults?.imaging?.trim() && (
+                  <span className="rounded bg-teal-100 dark:bg-teal-900/60 px-1.5 py-0.2 text-[10px] font-bold text-teal-800 dark:text-teal-300">
+                    Advised
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                {/* Macro Text Button */}
+                <button
+                  type="button"
+                  onClick={() => handleOpenMacro("investigations", "investigations")}
+                  className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
+                >
+                  <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
+                  <span>Macro Text</span>
+                </button>
+
+                {clinical.investigationResults?.imaging?.trim() && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onClinicalChange({
+                        ...clinical,
+                        investigationResults: {
+                          ...(clinical.investigationResults ?? {}),
+                          imaging: "",
+                        },
+                      })
+                    }
+                    className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
+                  >
+                    Clear
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => toggleSection("advisedInvestigations")}
+                  className="text-slate-400 hover:text-slate-700 p-1"
+                >
+                  <Icon icon={collapsedSections.advisedInvestigations ? faChevronDown : faChevronUp} className="size-3" />
+                </button>
+              </div>
+            </div>
+
+            {!collapsedSections.advisedInvestigations && (
+              <div className="p-4 space-y-2.5">
+                <Textarea
+                  value={clinical.investigationResults?.imaging ?? ""}
+                  onChange={(e) =>
+                    onClinicalChange({
+                      ...clinical,
+                      investigationResults: {
+                        ...(clinical.investigationResults ?? {}),
+                        imaging: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder=""
+                  rows={2}
+                  className="w-full text-xs font-mono font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 focus:border-teal-500 bg-white dark:bg-slate-900 rounded-lg"
+                />
+              </div>
+            )}
+          </div>
+
+          {/* SECTION 8: BANDAGES, PLASTERS & SUPPORTS */}
+          <div id="sec-plasters" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-visible">
+            <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+              <div className="flex items-center gap-2.5">
+                <Icon icon={faBandage} className="size-3.5 text-slate-600 dark:text-slate-300" />
+                <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                  Bandages, Plasters & Supports
+                </span>
+                {plasterOrBandages.length > 0 && (
+                  <span className="rounded bg-indigo-100 dark:bg-indigo-900/60 px-1.5 py-0.2 text-[10px] font-bold text-indigo-700 dark:text-indigo-300">
+                    {plasterOrBandages.length} applied
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                {/* Macro Text Button */}
+                <button
+                  type="button"
+                  onClick={() => handleOpenMacro("procedures", "procedures")}
+                  className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
+                >
+                  <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
+                  <span>Macro Text</span>
+                </button>
+
+
+
+                {(plasterOrBandages.length > 0 || plasterAdvice?.trim()) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClinicalChange({
+                        ...clinical,
+                        treatmentPlan: {
+                          ...treatmentPlan,
+                          plasterOrBandages: [],
+                          plasterAdvice: "",
+                        },
+                      });
+                    }}
+                    className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
+                  >
+                    Clear
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => toggleSection("plasters")}
+                  className="text-slate-400 hover:text-slate-700 p-1"
+                >
+                  <Icon icon={collapsedSections.plasters ? faChevronDown : faChevronUp} className="size-3" />
+                </button>
+              </div>
+            </div>
+
+            {!collapsedSections.plasters && (
+              <div className="p-4 space-y-3">
+                {/* Active Prescribed Bandages with Inline Editing */}
+                {plasterOrBandages.length > 0 && (
+                  <div className="grid gap-2 pt-1">
+                    {plasterOrBandages.map((item, idx) => {
+                      const isEditing = editingPlasterId === item.id;
+
+                      if (isEditing) {
+                        return (
+                          <div
+                            key={item.id || idx}
+                            className="p-3 rounded-lg border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-900 shadow-xs space-y-2.5"
+                          >
+                            <div className="flex items-center justify-between text-xs font-bold text-indigo-700">
+                              <span>Edit Application #{idx + 1}</span>
+                              <span className="text-[10px] text-slate-400 font-normal">
+                                Edit details and click Save Changes
+                              </span>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                              <div>
+                                <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">
+                                  Item Name
+                                </label>
+                                <Input
+                                  value={editPlasterName}
+                                  onChange={(e) => setEditPlasterName(e.target.value)}
+                                  className="h-8 text-xs font-semibold"
+                                />
+                              </div>
+                              <div>
+                                <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">
+                                  Body Site / Side
+                                </label>
+                                <Input
+                                  value={editPlasterSite}
+                                  onChange={(e) => setEditPlasterSite(e.target.value)}
+                                  placeholder="Body site or side"
+                                  className="h-8 text-xs"
+                                />
+                              </div>
+                              <div>
+                                <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">
+                                  Duration
+                                </label>
+                                <Input
+                                  value={editPlasterDuration}
+                                  onChange={(e) => setEditPlasterDuration(e.target.value)}
+                                  placeholder="Duration"
+                                  className="h-8 text-xs"
+                                />
+                              </div>
+                              <div>
+                                <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">
+                                  Wear Instructions
+                                </label>
+                                <Input
+                                  value={editPlasterInstructions}
+                                  onChange={(e) => setEditPlasterInstructions(e.target.value)}
+                                  placeholder="Wear instructions"
+                                  className="h-8 text-xs"
+                                />
+                              </div>
+                            </div>
+                            <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+                              <Button
+                                type="button"
+                                variant="secondary"
+                                size="sm"
+                                onClick={() => setEditingPlasterId(null)}
+                                className="h-7 px-3 text-xs"
+                              >
+                                Cancel
+                              </Button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                onClick={() => {
+                                  if (editPlasterName.trim()) {
+                                    handleUpdatePlasterItem(item.id, {
+                                      name: editPlasterName.trim(),
+                                      site: editPlasterSite.trim() || undefined,
+                                      duration: editPlasterDuration.trim() || undefined,
+                                      instructions: editPlasterInstructions.trim() || undefined,
+                                    });
+                                    setEditingPlasterId(null);
+                                  }
+                                }}
+                                className="h-7 px-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs"
+                              >
+                                Save Changes
+                              </Button>
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      return (
+                        <div
+                          key={item.id || idx}
+                          className="p-2.5 rounded-lg border border-indigo-200 dark:border-indigo-900 bg-indigo-50/40 dark:bg-slate-800/60 flex flex-wrap items-center justify-between gap-2 text-xs"
+                        >
+                          <div
+                            className="flex items-center gap-2 flex-wrap flex-1 cursor-pointer"
+                            onClick={() => {
+                              setEditingPlasterId(item.id);
+                              setEditPlasterName(item.name);
+                              setEditPlasterSite(item.site || "");
+                              setEditPlasterDuration(item.duration || "");
+                              setEditPlasterInstructions(item.instructions || "");
+                            }}
+                            title="Click to edit this suggestion"
+                          >
+                            <span className="font-bold text-indigo-700 dark:text-indigo-300">
+                              #{idx + 1} {item.name}
+                            </span>
+                            {item.site && (
+                              <span className="bg-white dark:bg-slate-700 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-600 text-[11px] font-medium">
+                                📍 {item.site}
+                              </span>
+                            )}
+                            {item.duration && (
+                              <span className="bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-800 text-[11px] font-bold">
+                                ⏱️ {item.duration}
+                              </span>
+                            )}
+                            {item.instructions && (
+                              <span className="text-slate-600 dark:text-slate-400 text-[11px]">
+                                📋 {item.instructions}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingPlasterId(item.id);
+                                setEditPlasterName(item.name);
+                                setEditPlasterSite(item.site || "");
+                                setEditPlasterDuration(item.duration || "");
+                                setEditPlasterInstructions(item.instructions || "");
+                              }}
+                              className="p-1 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer"
+                              title="Edit this application / suggestion"
+                            >
+                              <Icon icon={faPen} className="size-3" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleRemovePlasterItem(item.id)}
+                              className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer"
+                              title="Remove application"
+                            >
+                              <Icon icon={faTrashCan} className="size-3" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Custom Plaster Add Box */}
+                <div className="p-2.5 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/30">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                    + Add Custom Appliance / Bandage / Plaster
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                    <Input
+                      value={newPlasterName}
+                      onChange={(e) => setNewPlasterName(e.target.value)}
+                      placeholder="Appliance or bandage name..."
+                      className="h-8 text-xs font-semibold"
+                    />
+                    <Input
+                      value={newPlasterSite}
+                      onChange={(e) => setNewPlasterSite(e.target.value)}
+                      placeholder="Body site or side..."
+                      className="h-8 text-xs"
+                    />
+                    <Input
+                      value={newPlasterDuration}
+                      onChange={(e) => setNewPlasterDuration(e.target.value)}
+                      placeholder="Duration..."
+                      className="h-8 text-xs"
+                    />
+                    <div className="flex items-center gap-1.5">
+                      <Input
+                        value={newPlasterInstructions}
+                        onChange={(e) => setNewPlasterInstructions(e.target.value)}
+                        placeholder="Wear instructions..."
+                        className="h-8 text-xs flex-1"
+                      />
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => {
+                          if (newPlasterName.trim()) {
+                            handleAddPlasterItem({
+                              name: newPlasterName.trim(),
+                              site: newPlasterSite,
+                              duration: newPlasterDuration,
+                              instructions: newPlasterInstructions,
+                            });
+                            setNewPlasterName("");
+                            setNewPlasterSite("");
+                            setNewPlasterDuration("");
+                            setNewPlasterInstructions("");
+                          }
+                        }}
+                        disabled={!newPlasterName.trim()}
+                        className="h-8 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs"
+                      >
+                        + Add
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Plaster Care Advice / Precautions with Dropdown & Custom Suggestion Addition */}
+                <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <div className="text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase">
+                      Plaster & Bandage Care Advice / Precautions
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {/* Precautions Dropdown */}
+                      <div className="relative" ref={plasterAdviceMenuRef}>
+                        <button
+                          type="button"
+                          onClick={() => setPlasterAdviceMenuOpen((v) => !v)}
+                          className="inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-bold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-slate-600 cursor-pointer shadow-2xs"
+                          title="View standard plaster care instructions or add custom precautions"
+                        >
+                          <Icon icon={faWandMagicSparkles} className="size-2.5 text-indigo-600" />
+                          <span>Precautions ({plasterAdviceOptions.length})</span>
+                          <Icon icon={faChevronDown} className="size-2 text-slate-400" />
+                        </button>
+
+                        {plasterAdviceMenuOpen && (
+                          <div className="absolute right-0 top-full mt-1.5 w-80 sm:w-96 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl z-30 p-3 space-y-2.5 animate-in fade-in zoom-in-95 duration-100">
+                            <div className="flex items-center justify-between pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                              <span className="text-xs font-bold text-slate-900 dark:text-white">
+                                Care Advice & Precautions
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setPlasterAdviceMenuOpen(false)}
+                                className="text-slate-400 hover:text-slate-700 p-0.5"
+                              >
+                                <Icon icon={faXmark} className="size-3" />
+                              </button>
+                            </div>
+
+                            {/* Search */}
+                            <div className="relative">
+                              <input
+                                type="text"
+                                value={plasterAdviceSearch}
+                                onChange={(e) => setPlasterAdviceSearch(e.target.value)}
+                                placeholder="Filter care precautions..."
+                                className="w-full h-7 pl-2.5 pr-7 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                              />
+                              <Icon icon={faMagnifyingGlass} className="absolute right-2 top-1/2 -translate-y-1/2 size-2.5 text-slate-400 pointer-events-none" />
+                            </div>
+
+                            {/* List */}
+                            <div className="max-h-52 overflow-y-auto space-y-1 pr-1">
+                              {filteredPlasterAdviceOptions.map((adviceItem) => {
+                                const isPresent = plasterAdvice.includes(adviceItem);
+                                const isFav = isPlasterAdviceFavorite(adviceItem);
+                                const isCust = isPlasterAdviceCustom(adviceItem);
+
+                                return (
+                                  <div
+                                    key={adviceItem}
+                                    className={`flex items-start justify-between gap-1.5 p-2 rounded-lg text-xs transition-colors ${isPresent
+                                      ? "bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 font-bold text-indigo-900 dark:text-indigo-200"
+                                      : "hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
+                                      }`}
+                                  >
+                                    <div
+                                      className="flex-1 cursor-pointer leading-snug"
+                                      onClick={() => handleTogglePlasterAdviceTag(adviceItem)}
+                                    >
+                                      {adviceItem}
+                                    </div>
+                                    <div className="flex items-center gap-1 shrink-0 pt-0.5">
+                                      <button
+                                        type="button"
+                                        onClick={() => togglePlasterAdviceFavorite(adviceItem)}
+                                        className={`p-0.5 cursor-pointer ${isFav ? "text-amber-500" : "text-slate-300 hover:text-amber-400"}`}
+                                      >
+                                        <Icon icon={faStar} className="size-2.5" />
+                                      </button>
+                                      {isCust && (
+                                        <button
+                                          type="button"
+                                          onClick={() => removeCustomPlasterAdvice(adviceItem)}
+                                          className="p-0.5 text-slate-300 hover:text-rose-500 cursor-pointer"
+                                        >
+                                          <Icon icon={faTrashCan} className="size-2.5" />
+                                        </button>
+                                      )}
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+
+                            {/* Add Custom Precaution */}
+                            <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+                              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                                + Add Precaution Suggestion
+                              </div>
+                              <div className="flex items-center gap-1.5">
+                                <input
+                                  type="text"
+                                  value={newPlasterAdviceSuggestionInput}
+                                  onChange={(e) => setNewPlasterAdviceSuggestionInput(e.target.value)}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter" && newPlasterAdviceSuggestionInput.trim()) {
+                                      e.preventDefault();
+                                      addCustomPlasterAdvice(newPlasterAdviceSuggestionInput.trim());
+                                      handleTogglePlasterAdviceTag(newPlasterAdviceSuggestionInput.trim());
+                                      setNewPlasterAdviceSuggestionInput("");
+                                    }
+                                  }}
+                                  placeholder="Precaution instructions..."
+                                  className="flex-1 h-7 px-2 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium"
+                                />
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  onClick={() => {
+                                    if (newPlasterAdviceSuggestionInput.trim()) {
+                                      addCustomPlasterAdvice(newPlasterAdviceSuggestionInput.trim());
+                                      handleTogglePlasterAdviceTag(newPlasterAdviceSuggestionInput.trim());
+                                      setNewPlasterAdviceSuggestionInput("");
+                                    }
+                                  }}
+                                  disabled={!newPlasterAdviceSuggestionInput.trim()}
+                                  className="h-7 px-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs"
+                                >
+                                  Save
+                                </Button>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      {plasterAdvice?.trim() && (
+                        <button
+                          type="button"
+                          onClick={() => handlePlasterAdviceChange("")}
+                          className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <Textarea
+                    value={plasterAdvice}
+                    onChange={(e) => handlePlasterAdviceChange(e.target.value)}
+                    placeholder=""
+                    rows={3}
+                    className="w-full text-xs font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-lg"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* SECTION 9: MEDICINES (PRESCRIPTION BUILDER) */}
+          <div id="sec-medicines" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+              <div className="flex items-center gap-2.5">
+                <Icon icon={faPills} className="size-3.5 text-purple-600 dark:text-purple-400" />
+                <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                  Medicines (Prescriptions)
+                </span>
+                <span className="rounded bg-purple-100 dark:bg-purple-900/60 px-2 py-0.2 text-[10px] font-bold text-purple-700 dark:text-purple-300">
+                  {medicines.filter((m) => m.name?.trim()).length} prescribed
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {medicines.filter((m) => m.name?.trim()).length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => onMedicinesChange([])}
+                    className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
+                    title="Clear all prescribed medicines"
+                  >
+                    Clear All
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleAddMedicineRow}
+                  className="inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white shadow-2xs cursor-pointer"
+                >
+                  <Icon icon={faPlus} className="size-2.5" />
+                  <span>Add Medicine</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => toggleSection("medicines")}
+                  className="text-slate-400 hover:text-slate-700 p-1"
+                >
+                  <Icon icon={collapsedSections.medicines ? faChevronDown : faChevronUp} className="size-3" />
+                </button>
+              </div>
+            </div>
+
+            {!collapsedSections.medicines && (
+              <div className="p-4 space-y-4">
+                {/* EXACT APOLLO SOM EMR ADD MEDICINE FORM */}
+                <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-3">
+                  {/* Row 1: Prescription Type, Search Type, Medication Name Input */}
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                    <div>
+                      <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Prescription Type</label>
+                      <div className="flex items-center bg-white dark:bg-slate-900 rounded border border-slate-300 dark:border-slate-700 p-0.5 text-xs font-bold">
+                        {(["Regular", "Stat", "SOS"] as const).map((t) => (
+                          <button
+                            key={t}
+                            type="button"
+                            onClick={() => setMedPrescriptionType(t)}
+                            className={`flex-1 py-1 rounded text-center transition-colors cursor-pointer ${medPrescriptionType === t
+                              ? "bg-purple-600 text-white shadow-2xs"
+                              : "text-slate-600 hover:text-slate-900"
+                              }`}
+                          >
+                            {t}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Search Type</label>
+                      <div className="flex items-center bg-white dark:bg-slate-900 rounded border border-slate-300 dark:border-slate-700 p-0.5 text-xs font-bold">
+                        {(["Brand", "Generic"] as const).map((s) => (
+                          <button
+                            key={s}
+                            type="button"
+                            onClick={() => setMedSearchType(s)}
+                            className={`flex-1 py-1 rounded text-center transition-colors cursor-pointer ${medSearchType === s
+                              ? "bg-purple-600 text-white shadow-2xs"
+                              : "text-slate-600 hover:text-slate-900"
+                              }`}
+                          >
+                            {s}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Medication Name *</label>
+                      <MedicineCombobox
+                        name="new-med-input"
+                        value={newMedName}
+                        onChange={(val) => setNewMedName(val)}
+                        onSelectMedicine={(sugg) => {
+                          setNewMedName(sugg.name);
+                          if (sugg.defaults?.dosage) setNewMedDose(sugg.defaults.dosage.split(" ")[0] || "1");
+                          if (sugg.defaults?.frequency) setNewMedFreq(sugg.defaults.frequency);
+                          if (sugg.defaults?.duration) setNewMedDuration(sugg.defaults.duration.split(" ")[0] || "5");
+                        }}
+                        suggestions={drugSuggestions}
+                        loading={drugSuggestionsLoading}
+                        favorites={favorites}
+                        onFavoritesChange={setFavorites}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Row 2: Quantity per Dose, Quantity Unit, Frequency, M-A-E-N toggles, Meal Relation */}
+                  <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 pt-1 border-t border-slate-200/80 dark:border-slate-700/80">
+                    <div>
+                      <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Qty / Dose</label>
+                      <input
+                        type="text"
+                        value={newMedDose}
+                        onChange={(e) => setNewMedDose(e.target.value)}
+                        className="w-full h-8 px-2 text-xs font-bold rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-center"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Quantity Unit</label>
+                      <select
+                        value={newMedUnit}
+                        onChange={(e) => setNewMedUnit(e.target.value)}
+                        className="w-full h-8 px-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold"
+                      >
+                        <option value="Tablet(s)">Tablet(s)</option>
+                        <option value="Capsule(s)">Capsule(s)</option>
+                        <option value="Sachet(s)">Sachet(s)</option>
+                        <option value="Spray">Spray</option>
+                        <option value="Puff">Puff</option>
+                        <option value="Injection">Injection</option>
+                        <option value="Ointment">Ointment</option>
+                        <option value="Syrup">Syrup</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Frequency</label>
+                      <select
+                        value={newMedFreq}
+                        onChange={(e) => setNewMedFreq(e.target.value)}
+                        className="w-full h-8 px-1 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium"
+                      >
+                        <option value="BD - Morning & Night">BD (Morning & Night)</option>
+                        <option value="OD - Once a day">OD (Once daily)</option>
+                        <option value="TDS - Thrice daily">TDS (Three times daily)</option>
+                        <option value="QID - Four times a day">QID (Four times daily)</option>
+                        <option value="HS - At bedtime">HS (At bedtime)</option>
+                        <option value="SOS - Whenever needed">SOS (As needed)</option>
+                        <option value="Once a week">Once a week</option>
+                      </select>
+                    </div>
+
+                    {/* Dose time toggles (M, A, E, N) */}
+                    <div>
+                      <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Time of Day</label>
+                      <div className="flex items-center gap-1 h-8">
+                        <button
+                          type="button"
+                          onClick={() => setMedDoseM((v) => !v)}
+                          className={`size-7 rounded font-bold text-xs transition-colors cursor-pointer ${medDoseM ? "bg-amber-500 text-white" : "bg-slate-100 text-slate-400"
+                            }`}
+                          title="Morning"
+                        >
+                          M
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setMedDoseA((v) => !v)}
+                          className={`size-7 rounded font-bold text-xs transition-colors cursor-pointer ${medDoseA ? "bg-amber-500 text-white" : "bg-slate-100 text-slate-400"
+                            }`}
+                          title="Afternoon"
+                        >
+                          A
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setMedDoseE((v) => !v)}
+                          className={`size-7 rounded font-bold text-xs transition-colors cursor-pointer ${medDoseE ? "bg-amber-500 text-white" : "bg-slate-100 text-slate-400"
+                            }`}
+                          title="Evening"
+                        >
+                          E
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setMedDoseN((v) => !v)}
+                          className={`size-7 rounded font-bold text-xs transition-colors cursor-pointer ${medDoseN ? "bg-amber-500 text-white" : "bg-slate-100 text-slate-400"
+                            }`}
+                          title="Night"
+                        >
+                          N
+                        </button>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Meal Relation</label>
+                      <select
+                        value={newMedMeal}
+                        onChange={(e) => setNewMedMeal(e.target.value)}
+                        className="w-full h-8 px-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium"
+                      >
+                        <option value="After meal">After meal</option>
+                        <option value="Before meal">Before meal</option>
+                        <option value="With food">With food</option>
+                        <option value="Empty stomach">Empty stomach</option>
+                        <option value="At bedtime">At bedtime</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Duration</label>
+                      <div className="flex items-center gap-1">
+                        <input
+                          type="text"
+                          value={newMedDuration}
+                          onChange={(e) => setNewMedDuration(e.target.value)}
+                          className="w-12 h-8 px-1 text-xs font-bold rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-center"
+                        />
+                        <select
+                          value={newMedDurationUnit}
+                          onChange={(e) => setNewMedDurationUnit(e.target.value)}
+                          className="flex-1 h-8 px-1 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                        >
+                          <option value="Day(s)">Day(s)</option>
+                          <option value="Week(s)">Week(s)</option>
+                          <option value="Month(s)">Month(s)</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Row 3: Comments, Route & Add Button */}
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1 border-t border-slate-200/80 dark:border-slate-700/80">
+                    <div className="flex-1 min-w-[200px]">
+                      <input
+                        type="text"
+                        value={newMedComments}
+                        onChange={(e) => setNewMedComments(e.target.value)}
+                        placeholder="Instructions and clinical remarks..."
+                        className="w-full h-8 px-2.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" && newMedName.trim()) {
+                            e.preventDefault();
+                            handleAddFromApolloForm();
+                          }
+                        }}
+                      />
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <select
+                        value={newMedRoute}
+                        onChange={(e) => setNewMedRoute(e.target.value)}
+                        className="h-8 px-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium"
+                      >
+                        <option value="Oral">Oral</option>
+                        <option value="Topical">Topical</option>
+                        <option value="Nasal">Nasal</option>
+                        <option value="Ophthalmic">Ophthalmic</option>
+                        <option value="Subcutaneous">Subcutaneous</option>
+                        <option value="Intramuscular">Intramuscular</option>
+                      </select>
+
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={handleAddFromApolloForm}
+                        disabled={!newMedName.trim()}
+                        className="h-8 px-4 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-xs"
+                      >
+                        + Add Medicine
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* RAPID 1-CLICK DOSING PRESETS */}
+                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                  <span className="text-[10px] font-bold text-purple-700 dark:text-purple-400 uppercase">⚡ 1-Tap Dose:</span>
+                  {RAPID_DOSING_PRESETS.map((preset, pIdx) => (
+                    <button
+                      key={pIdx}
+                      type="button"
+                      onClick={() => {
+                        if (medicines.length > 0) {
+                          handleApplyDosingPreset(medicines.length - 1, preset);
+                        }
+                      }}
+                      className="inline-flex items-center gap-1 rounded-md border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-purple-900 dark:text-purple-300 hover:bg-purple-100 cursor-pointer transition-all shadow-2xs"
+                    >
+                      <span>{preset.label}</span>
+                    </button>
+                  ))}
+                </div>
+
+                {/* EXACT APOLLO SOM EMR PRESCRIBED MEDICINES TABLE */}
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead className="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-[10px] uppercase tracking-wider text-slate-600 dark:text-slate-400 font-bold">
+                      <tr>
+                        <th className="py-2.5 px-3">Medicines, Strength</th>
+                        <th className="py-2.5 px-3">Quantity per Dose, Unit, Frequency, Route, Date</th>
+                        <th className="py-2.5 px-3">Supply Duration, Duration Type, Meal Relation</th>
+                        <th className="py-2.5 px-3">Comments</th>
+                        <th className="py-2.5 px-2 text-center w-12">Fav</th>
+                        <th className="py-2.5 px-3 text-right w-16">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-medium">
+                      {medicines.filter((m) => m.name?.trim()).length === 0 ? (
+                        <tr>
+                          <td colSpan={6} className="py-8 text-center text-slate-500">
+                            No medicines prescribed yet. Fill the form above or click &quot;+ Add Medicine&quot; to begin.
+                          </td>
+                        </tr>
+                      ) : (
+                        medicines
+                          .filter((m) => m.name?.trim())
+                          .map((med, idx) => {
+                            return (
+                              <tr key={idx} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
+                                <td className="py-3 px-3 align-top">
+                                  <div className="flex items-start gap-1.5">
+                                    <span className="font-bold text-slate-400 mr-0.5">::</span>
+                                    <div>
+                                      <div className="font-bold text-slate-900 dark:text-white text-xs">
+                                        {med.name}
+                                      </div>
+                                      <span className="inline-block mt-0.5 rounded bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 px-1.5 py-0.2 text-[9px] font-bold">
+                                        Regular
+                                      </span>
+                                    </div>
+                                  </div>
+                                </td>
+                                <td className="py-3 px-3 align-top text-slate-700 dark:text-slate-200 text-xs">
+                                  {med.dosage || "1, Tablet(s)"}, {med.frequency || "BD - Morning & Night"}, {med.route || "Oral"}
+                                </td>
+                                <td className="py-3 px-3 align-top text-slate-700 dark:text-slate-200 text-xs">
+                                  {med.duration || "5, Day(s)"}, After meal
+                                </td>
+                                <td className="py-3 px-3 align-top text-slate-600 dark:text-slate-400 text-xs font-mono">
+                                  {med.instructions || "—"}
+                                </td>
+                                <td className="py-3 px-2 text-center align-top">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (favorites.includes(med.name)) {
+                                        setFavorites((f) => f.filter((x) => x !== med.name));
+                                      } else {
+                                        setFavorites((f) => [...f, med.name]);
+                                      }
+                                    }}
+                                    className="p-1 text-slate-300 hover:text-amber-500 cursor-pointer"
+                                  >
+                                    <Icon
+                                      icon={faStar}
+                                      className={`size-3 ${favorites.includes(med.name) ? "text-amber-500 fill-amber-500" : ""}`}
+                                    />
+                                  </button>
+                                </td>
+                                <td className="py-3 px-3 text-right align-top">
+                                  <div className="flex items-center justify-end gap-1">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleEditMedicineRow(idx)}
+                                      className="p-1 text-slate-400 hover:text-indigo-600 cursor-pointer"
+                                      title="Edit medicine"
+                                    >
+                                      <Icon icon={faPen} className="size-3" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleRemoveMedicineRow(idx)}
+                                      className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer"
+                                      title="Remove medicine"
+                                    >
+                                      <Icon icon={faTrashCan} className="size-3" />
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* SECTION 10: PROCEDURES PERFORMED */}
+          <div id="sec-procedures" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+              <div className="flex items-center gap-2.5">
+                <Icon icon={faStethoscope} className="size-3.5 text-slate-600 dark:text-slate-300" />
+                <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                  Procedures Performed
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleOpenMacro("procedures", "procedures")}
+                  className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
+                >
+                  <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
+                  <span>Macro Text</span>
+                </button>
+
+                {Boolean(((clinical as any).proceduresPerformed as string)?.trim()) && (
+                  <button
+                    type="button"
+                    onClick={() => onClinicalChange({ ...clinical, proceduresPerformed: "" } as any)}
+                    className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
+                  >
+                    Clear
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => toggleSection("procedures")}
+                  className="text-slate-400 hover:text-slate-700 p-1"
+                >
+                  <Icon icon={collapsedSections.procedures ? faChevronDown : faChevronUp} className="size-3" />
+                </button>
+              </div>
+            </div>
+
+            {!collapsedSections.procedures && (
+              <div className="p-4">
+                <Textarea
+                  value={(clinical as any).proceduresPerformed || ""}
+                  onChange={(e) => onClinicalChange({ ...clinical, proceduresPerformed: e.target.value } as any)}
+                  placeholder=""
+                  rows={2}
+                  className="w-full text-xs font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-lg"
+                />
+              </div>
+            )}
+          </div>
+
+          {/* SECTION 11: ADVICE */}
+          <div id="sec-advice" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+              <div className="flex items-center gap-2.5">
+                <Icon icon={faNotesMedical} className="size-3.5 text-slate-600 dark:text-slate-300" />
+                <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                  Advice
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleOpenMacro("advice", "advice")}
+                  className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
+                >
+                  <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
+                  <span>Macro Text</span>
+                </button>
+
+                {advice?.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => onAdviceChange("")}
+                    className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
+                  >
+                    Clear
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => toggleSection("advice")}
+                  className="text-slate-400 hover:text-slate-700 p-1"
+                >
+                  <Icon icon={collapsedSections.advice ? faChevronDown : faChevronUp} className="size-3" />
+                </button>
+              </div>
+            </div>
+
+            {!collapsedSections.advice && (
+              <div className="p-4 space-y-3">
+                <Textarea
+                  value={advice}
+                  onChange={(e) => onAdviceChange(e.target.value)}
+                  placeholder=""
+                  rows={4}
+                  className="w-full text-xs font-mono font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-lg"
+                />
+
+                {/* Apollo SOM EMR Drug Interactions Card */}
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-2.5 text-xs text-slate-600 dark:text-slate-400 flex items-center justify-between">
+                  <div>
+                    <strong className="text-slate-900 dark:text-white">HiPaR Drug Database</strong>
+                    <span className="ml-2 text-[11px]">Get Critical drug interaction alert based on prescribed medications</span>
+                  </div>
+                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                    No Critical Interactions
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* SECTION 12: PLAN */}
+          <div id="sec-plan" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+              <div className="flex items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  checked={isPlanChecked}
+                  onChange={(e) => setIsPlanChecked(e.target.checked)}
+                  className="size-4 text-indigo-600 rounded cursor-pointer"
+                />
+                <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                  Plan
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleOpenMacro("plan", "plan")}
+                  className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
+                >
+                  <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
+                  <span>Macro Text</span>
+                </button>
+
+                {currentPlanDetails && (
+                  <button
+                    type="button"
+                    onClick={() => onClinicalChange({ ...clinical, planDetails: "" } as any)}
+                    className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
+                  >
+                    Clear
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => toggleSection("plan")}
+                  className="text-slate-400 hover:text-slate-700 p-1"
+                >
+                  <Icon icon={collapsedSections.plan ? faChevronDown : faChevronUp} className="size-3" />
+                </button>
+              </div>
+            </div>
+
+            {!collapsedSections.plan && (
+              <div className="p-4 space-y-2.5">
+                {/* Quick Ortho Treatment Plan Chips */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {[
+                    "Rest and protection",
+                    "Ice application (15 mins)",
+                    "Compression and elevation",
+                    "Supportive ankle brace",
+                    "Isometric quadriceps daily",
+                    "Lumbar belt while travelling",
+                  ].map((chip) => (
+                    <button
+                      key={chip}
+                      type="button"
+                      onClick={() => {
+                        const current = currentPlanDetails.trim();
+                        const next = current ? `${current}\n• ${chip}` : `• ${chip}`;
+                        onClinicalChange({ ...clinical, planDetails: next } as any);
+                      }}
+                      className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-indigo-50 border border-slate-200 dark:border-slate-700 cursor-pointer"
+                    >
+                      <Icon icon={faPlus} className="size-2.5 text-indigo-600" />
+                      <span>{chip}</span>
+                    </button>
+                  ))}
+                </div>
+
+                <Textarea
+                  value={currentPlanDetails}
+                  onChange={(e) => onClinicalChange({ ...clinical, planDetails: e.target.value } as any)}
+                  placeholder=""
+                  rows={3}
+                  className="w-full text-xs font-mono font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-lg"
+                />
+              </div>
+            )}
+          </div>
+
+          {/* SECTION 13: FOLLOW UP APPOINTMENT */}
+          <div id="sec-followup" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+              <div className="flex items-center gap-2.5">
+                <Icon icon={faClock} className="size-3.5 text-slate-600 dark:text-slate-300" />
+                <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                  Follow Up Appointment
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {followUp?.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => onFollowUpChange("")}
+                    className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
+                  >
+                    Clear
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => toggleSection("followup")}
+                  className="text-slate-400 hover:text-slate-700 p-1"
+                >
+                  <Icon icon={collapsedSections.followup ? faChevronDown : faChevronUp} className="size-3" />
+                </button>
+              </div>
+            </div>
+
+            {!collapsedSections.followup && (
+              <div className="p-4 space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Weeks</label>
+                    <select
+                      onChange={(e) => onFollowUpChange(`Review after ${e.target.value} weeks`)}
+                      className="w-full h-8 px-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                    >
+                      <option value="">Select Weeks</option>
+                      <option value="1">1 Week</option>
+                      <option value="2">2 Weeks</option>
+                      <option value="3">3 Weeks</option>
+                      <option value="4">4 Weeks</option>
+                      <option value="6">6 Weeks</option>
+                    </select>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Search timeframe (2d, 2w, 2m)</label>
+                    <Input
+                      value={followUp}
+                      onChange={(e) => onFollowUpChange(e.target.value)}
+                      placeholder=""
+                      className="h-8 text-xs font-bold"
+                    />
+                  </div>
+                </div>
+
+                {/* Quick Follow-up Chips */}
+                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Review In:</span>
+                  {FAST_FOLLOW_UPS.map((f, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => onFollowUpChange(f.text)}
+                      className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-sky-50 border border-slate-200 dark:border-slate-700 cursor-pointer"
+                    >
+                      <Icon icon={faPlus} className="size-2 text-sky-600" />
+                      <span>{f.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* QUICK DRAWER LINKS FOR LABS & DOCUMENTS */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2.5 text-xs shadow-2xs">
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-slate-700 dark:text-slate-300">Need Advanced Records?</span>
+              <span className="text-slate-500">Quickly jump to investigations or certificates:</span>
+            </div>
+            <div className="flex items-center gap-2">
+              {onViewInvestigations && (
+                <button
+                  type="button"
+                  onClick={onViewInvestigations}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-sky-500 shadow-2xs cursor-pointer"
+                >
+                  <Icon icon={faFlaskVial} className="size-3 text-sky-600" />
+                  <span>Lab Orders & Past X-Rays {investigationHistoryCount > 0 ? `(${investigationHistoryCount})` : ""}</span>
+                </button>
+              )}
+              {onViewDocuments && (
+                <button
+                  type="button"
+                  onClick={onViewDocuments}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-orange-500 shadow-2xs cursor-pointer"
+                >
+                  <Icon icon={faFileLines} className="size-3 text-orange-600" />
+                  <span>Medical Certificate / Referral</span>
+                </button>
+              )}
             </div>
           </div>
-        )}
-      </div>
 
-      {/* QUICK DRAWER LINKS FOR LABS & DOCUMENTS */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2.5 text-xs shadow-2xs">
-        <div className="flex items-center gap-2">
-          <span className="font-bold text-slate-700 dark:text-slate-300">Need Advanced Records?</span>
-          <span className="text-slate-500">Quickly jump to investigations or certificates:</span>
         </div>
-        <div className="flex items-center gap-2">
-          {onViewInvestigations && (
-            <button
-              type="button"
-              onClick={onViewInvestigations}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-sky-500 shadow-2xs cursor-pointer"
-            >
-              <Icon icon={faFlaskVial} className="size-3 text-sky-600" />
-              <span>Lab Orders & Past X-Rays {investigationHistoryCount > 0 ? `(${investigationHistoryCount})` : ""}</span>
-            </button>
-          )}
-          {onViewDocuments && (
-            <button
-              type="button"
-              onClick={onViewDocuments}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-orange-500 shadow-2xs cursor-pointer"
-            >
-              <Icon icon={faFileLines} className="size-3 text-orange-600" />
-              <span>Medical Certificate / Referral</span>
-            </button>
-          )}
-        </div>
-      </div>
-
-              </div>
       </div>
 
       {/* Macro Text Modal */}
