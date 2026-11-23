@@ -26,6 +26,8 @@ type MedicineComboboxProps = {
   onChange: (value: string) => void;
   /** Fired when a catalog/favorite/recent chip is chosen (not free typing). */
   onSelectMedicine?: (suggestion: DrugSuggestion) => void;
+  /** Fired when Enter is pressed to submit/add the medicine. */
+  onSubmit?: () => void;
   suggestions: DrugSuggestion[];
   loading?: boolean;
   favorites?: string[];
@@ -90,6 +92,7 @@ export function MedicineCombobox({
   value,
   onChange,
   onSelectMedicine,
+  onSubmit,
   suggestions,
   loading = false,
   favorites: controlledFavorites,
@@ -265,6 +268,9 @@ export function MedicineCombobox({
           usageCount: 0,
           defaults: {},
         });
+        onSubmit?.();
+      } else if (!open && value.trim()) {
+        onSubmit?.();
       }
       return;
     }
@@ -356,14 +362,20 @@ export function MedicineCombobox({
                     aria-selected={index === activeIndex}
                     tabIndex={-1}
                     className={cn(
-                      "flex w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-sm",
+                      "flex w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-sm cursor-pointer",
                       index === activeIndex
                         ? "bg-accent text-accent-foreground"
                         : "hover:bg-accent hover:text-accent-foreground"
                     )}
-                    onPointerDown={(event) => event.preventDefault()}
+                    onMouseDown={(event) => {
+                      event.preventDefault();
+                      commitSelection(item.suggestion);
+                    }}
                     onMouseEnter={() => setActiveIndex(index)}
-                    onClick={() => commitSelection(item.suggestion)}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      commitSelection(item.suggestion);
+                    }}
                   >
                     <span className="min-w-0 truncate">
                       <span className="flex items-center gap-1.5 truncate">

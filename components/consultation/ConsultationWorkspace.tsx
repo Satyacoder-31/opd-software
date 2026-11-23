@@ -625,8 +625,21 @@ export function ConsultationWorkspace({
             </span>
           </div>
 
-          {/* Right Controls: Clinician Copilot & Allergies (Matching Apollo SOM EMR) */}
-          <div className="flex items-center gap-3">
+          {/* Right Controls: Complete Visit, Clinician Copilot & Allergies (Matching Apollo SOM EMR) */}
+          <div className="flex items-center gap-2.5">
+            <Button
+              type="button"
+              size="sm"
+              className="min-h-8 px-3 gap-1.5 text-xs bg-emerald-600 hover:bg-emerald-700 text-white rounded font-bold cursor-pointer shadow-xs transition-colors"
+              onClick={handleCompleteVisit}
+              loading={isPending("complete")}
+              disabled={isPending("complete")}
+              title="Complete Visit & Finalize Consultation (Ctrl+Enter)"
+            >
+              <Icon icon={faCheckCircle} className="size-3 text-white" />
+              <span>{isPending("complete") ? "Completing..." : "Complete Visit"}</span>
+            </Button>
+
             <button
               type="button"
               className="inline-flex items-center gap-1.5 rounded bg-[#f5a623] hover:bg-[#e09618] text-slate-900 font-semibold px-2.5 py-1 text-xs shadow-2xs transition-colors cursor-pointer border border-[#e09618]"
@@ -1131,19 +1144,6 @@ export function ConsultationWorkspace({
               <Icon icon={faPrint} className="size-3 text-teal-600" />
               <span>पर्चा प्रिंट (Hindi)</span>
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                setRxModalLang("en");
-                setRxAutoPrint(false);
-                setIsRxViewOpen(true);
-              }}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer text-slate-600 dark:text-slate-400 transition-colors"
-              title="View full prescription preview"
-            >
-              <Icon icon={faEye} className="size-3 text-slate-500" />
-              <span>View Rx</span>
-            </button>
           </div>
 
           {/* Right side actions matching Apollo SOM EMR */}
@@ -1166,7 +1166,7 @@ export function ConsultationWorkspace({
               type="button"
               variant="secondary"
               size="sm"
-              className="min-h-9 gap-1.5 text-xs font-medium border border-slate-300 bg-white hover:bg-slate-50 text-slate-700"
+              className="min-h-9 gap-1.5 text-xs font-medium border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer"
               onClick={handleSaveDraft}
               loading={isPending("save")}
               disabled={isPending("complete")}
@@ -1174,19 +1174,6 @@ export function ConsultationWorkspace({
             >
               <Icon icon={faCloudArrowUp} className="size-3 text-slate-500" />
               Save draft
-            </Button>
-
-            <Button
-              type="button"
-              size="sm"
-              className="min-h-9 px-3.5 gap-1.5 text-xs bg-slate-800 hover:bg-slate-900 text-white rounded-md font-semibold cursor-pointer shadow-2xs"
-              onClick={handleCompleteVisit}
-              loading={isPending("complete")}
-              disabled={isPending("complete")}
-              title="Complete Visit & Finalize Consultation (Ctrl+Enter)"
-            >
-              <Icon icon={faCheckCircle} className="size-3 text-emerald-400" />
-              <span>{isPending("complete") ? "Completing..." : "Complete Visit"}</span>
             </Button>
           </div>
         </div>

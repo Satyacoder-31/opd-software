@@ -1076,7 +1076,15 @@ export function DoctorFastConsultation({
   }
 
   function handleAddMedicineRow() {
-    onMedicinesChange([...medicines, emptyMedicine()]);
+    if (newMedName.trim()) {
+      handleAddFromApolloForm();
+    } else {
+      const el = document.querySelector<HTMLInputElement>('input[name="new-med-input"]');
+      if (el) {
+        el.focus();
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
   }
 
   function handleRemoveMedicineRow(index: number) {
@@ -1114,6 +1122,15 @@ export function DoctorFastConsultation({
     // Remove from the list so adding re-inserts the updated medicine
     const next = clean.filter((_, i) => i !== index);
     onMedicinesChange(next);
+
+    // Focus input so doctor can immediately edit
+    setTimeout(() => {
+      const el = document.querySelector<HTMLInputElement>('input[name="new-med-input"]');
+      if (el) {
+        el.focus();
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }, 50);
   }
 
   function handleSelectDrugSuggestion(index: number, suggestion: DrugSuggestion) {
@@ -1129,24 +1146,33 @@ export function DoctorFastConsultation({
   }
 
   // Add medicine from the dedicated Apollo-style form
-  function handleAddFromApolloForm() {
-    const trimmed = newMedName.trim();
-    if (!trimmed) return;
+  function handleAddFromApolloForm(explicitMedicine?: Partial<Medicine>) {
+    const trimmed = (explicitMedicine?.name ?? newMedName).trim();
+    if (!trimmed) {
+      const el = document.querySelector<HTMLInputElement>('input[name="new-med-input"]');
+      if (el) el.focus();
+      return;
+    }
 
     // Build frequency string from M, A, E, N or dropdown
-    let freqStr = newMedFreq;
+    let freqStr = explicitMedicine?.frequency ?? newMedFreq;
     const times = [medDoseM ? "1" : "0", medDoseA ? "1" : "0", medDoseE ? "1" : "0", medDoseN ? "1" : "0"];
     if (medDoseM || medDoseA || medDoseE || medDoseN) {
-      freqStr = `${times.join("-")} (${newMedFreq.split("-")[0].trim()})`;
+      freqStr = `${times.join("-")} (${(explicitMedicine?.frequency ?? newMedFreq).split("-")[0].trim()})`;
     }
+
+    const doseVal = (newMedDose || "1").trim();
+    const durationVal = (newMedDuration || "5").trim();
+    const unitVal = newMedUnit || "Tablet(s)";
+    const durationUnitVal = newMedDurationUnit || "Day(s)";
 
     const newMed: Medicine = {
       name: trimmed,
-      dosage: `${newMedDose} ${newMedUnit}`,
-      route: newMedRoute || "Oral",
+      dosage: explicitMedicine?.dosage ?? `${doseVal} ${unitVal}`,
+      route: explicitMedicine?.route ?? (newMedRoute || "Oral"),
       frequency: freqStr,
-      duration: `${newMedDuration} ${newMedDurationUnit}`,
-      instructions: newMedComments.trim() ? `${newMedMeal}; ${newMedComments.trim()}` : newMedMeal,
+      duration: explicitMedicine?.duration ?? `${durationVal} ${durationUnitVal}`,
+      instructions: explicitMedicine?.instructions ?? (newMedComments.trim() ? `${newMedMeal}; ${newMedComments.trim()}` : newMedMeal),
     };
 
     rememberRecentMedicine(newMed.name);
@@ -1154,6 +1180,16 @@ export function DoctorFastConsultation({
     onMedicinesChange([...clean, newMed]);
     setNewMedName("");
     setNewMedComments("");
+    setMedDoseM(false);
+    setMedDoseA(false);
+    setMedDoseE(false);
+    setMedDoseN(false);
+
+    // Re-focus medicine input for rapid prescribing of next medicine
+    setTimeout(() => {
+      const el = document.querySelector<HTMLInputElement>('input[name="new-med-input"]');
+      if (el) el.focus();
+    }, 50);
   }
 
   // Apply Rapid Dosing Preset
@@ -2657,6 +2693,7 @@ export function DoctorFastConsultation({
                           if (sugg.defaults?.frequency) setNewMedFreq(sugg.defaults.frequency);
                           if (sugg.defaults?.duration) setNewMedDuration(sugg.defaults.duration.split(" ")[0] || "5");
                         }}
+                        onSubmit={handleAddFromApolloForm}
                         suggestions={drugSuggestions}
                         loading={drugSuggestionsLoading}
                         favorites={favorites}
@@ -2673,6 +2710,12 @@ export function DoctorFastConsultation({
                         type="text"
                         value={newMedDose}
                         onChange={(e) => setNewMedDose(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" && newMedName.trim()) {
+                            e.preventDefault();
+                            handleAddFromApolloForm();
+                          }
+                        }}
                         className="w-full h-8 px-2 text-xs font-bold rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-center"
                       />
                     </div>
@@ -2777,6 +2820,12 @@ export function DoctorFastConsultation({
                           type="text"
                           value={newMedDuration}
                           onChange={(e) => setNewMedDuration(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" && newMedName.trim()) {
+                              e.preventDefault();
+                              handleAddFromApolloForm();
+                            }
+                          }}
                           className="w-12 h-8 px-1 text-xs font-bold rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-center"
                         />
                         <select
@@ -2827,9 +2876,9 @@ export function DoctorFastConsultation({
                       <Button
                         type="button"
                         size="sm"
-                        onClick={handleAddFromApolloForm}
+                        onClick={() => handleAddFromApolloForm()}
                         disabled={!newMedName.trim()}
-                        className="h-8 px-4 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-xs"
+                        className="h-8 px-4 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-xs cursor-pointer"
                       >
                         + Add Medicine
                       </Button>
@@ -2845,7 +2894,16 @@ export function DoctorFastConsultation({
                       key={pIdx}
                       type="button"
                       onClick={() => {
-                        if (medicines.length > 0) {
+                        if (newMedName.trim()) {
+                          const doseParts = preset.dosage.split(" ");
+                          setNewMedDose(doseParts[0] || "1");
+                          if (doseParts[1]) setNewMedUnit(doseParts[1]);
+                          setNewMedFreq(preset.frequency);
+                          const durParts = preset.duration.split(" ");
+                          setNewMedDuration(durParts[0] || "5");
+                          if (durParts[1]) setNewMedDurationUnit(durParts[1]);
+                          if (preset.instructions) setNewMedMeal(preset.instructions);
+                        } else if (medicines.length > 0) {
                           handleApplyDosingPreset(medicines.length - 1, preset);
                         }
                       }}
