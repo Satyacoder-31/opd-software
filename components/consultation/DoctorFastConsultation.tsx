@@ -18,6 +18,8 @@ import {
   faFileContract,
   faFileLines,
   faFlaskVial,
+  faXRay,
+  faMicroscope,
   faHeartPulse,
   faMagnifyingGlass,
   faNotesMedical,
@@ -380,7 +382,17 @@ export function DoctorFastConsultation({
   const [isMacroModalOpen, setIsMacroModalOpen] = useState(false);
   const [macroCategory, setMacroCategory] = useState<ClinicalMacroCategory>("all");
   const [macroTargetField, setMacroTargetField] = useState<
-    "complaints" | "history" | "examination" | "diagnosis" | "investigations" | "procedures" | "currentMeds" | "advice" | "plan"
+    | "complaints"
+    | "history"
+    | "examination"
+    | "diagnosis"
+    | "investigations"
+    | "imaging"
+    | "bloodTests"
+    | "procedures"
+    | "currentMeds"
+    | "advice"
+    | "plan"
   >("complaints");
 
   // Custom Templates Modal State
@@ -566,7 +578,18 @@ export function DoctorFastConsultation({
 
   // Macro Text opener
   const handleOpenMacro = (
-    field: "complaints" | "history" | "examination" | "diagnosis" | "investigations" | "procedures" | "currentMeds" | "advice" | "plan",
+    field:
+      | "complaints"
+      | "history"
+      | "examination"
+      | "diagnosis"
+      | "investigations"
+      | "imaging"
+      | "bloodTests"
+      | "procedures"
+      | "currentMeds"
+      | "advice"
+      | "plan",
     cat: ClinicalMacroCategory
   ) => {
     setMacroTargetField(field);
@@ -584,6 +607,10 @@ export function DoctorFastConsultation({
         return clinical.examination?.jointsAndParts ?? "";
       case "diagnosis":
         return clinical.diagnosis ?? "";
+      case "imaging":
+        return clinical.investigationResults?.imaging ?? "";
+      case "bloodTests":
+        return clinical.investigationResults?.labs ?? "";
       case "investigations":
         return clinical.investigationResults?.imaging ?? "";
       case "procedures":
@@ -635,6 +662,26 @@ export function DoctorFastConsultation({
         if (!selectedDiagnosesList.includes(d)) {
           handleToggleDiagnosis(d);
         }
+      });
+    } else if (macroTargetField === "imaging") {
+      const current = clinical.investigationResults?.imaging?.trim() ?? "";
+      const next = current ? `${current}\n${text}` : text;
+      onClinicalChange({
+        ...clinical,
+        investigationResults: {
+          ...(clinical.investigationResults ?? {}),
+          imaging: next,
+        },
+      });
+    } else if (macroTargetField === "bloodTests") {
+      const current = clinical.investigationResults?.labs?.trim() ?? "";
+      const next = current ? `${current}\n${text}` : text;
+      onClinicalChange({
+        ...clinical,
+        investigationResults: {
+          ...(clinical.investigationResults ?? {}),
+          labs: next,
+        },
       });
     } else if (macroTargetField === "investigations") {
       const current = clinical.investigationResults?.imaging?.trim() ?? "";
@@ -1024,6 +1071,76 @@ export function DoctorFastConsultation({
       },
     });
   }
+
+  // Toggle Imaging Quick Chip
+  function handleToggleImaging(chip: string) {
+    const clean = chip.trim();
+    if (!clean) return;
+    const current = clinical.investigationResults?.imaging?.trim() ?? "";
+    const lines = current.split("\n").map((l) => l.trim()).filter(Boolean);
+    const exists = lines.some(
+      (l) => l.replace(/^•\s*/, "").toLowerCase() === clean.toLowerCase()
+    );
+    let next = "";
+    if (exists) {
+      const remaining = lines.filter(
+        (l) => l.replace(/^•\s*/, "").toLowerCase() !== clean.toLowerCase()
+      );
+      next = remaining.join("\n");
+    } else {
+      next = current ? `${current}\n• ${clean}` : `• ${clean}`;
+    }
+    onClinicalChange({
+      ...clinical,
+      investigationResults: {
+        ...(clinical.investigationResults ?? {}),
+        imaging: next,
+      },
+    });
+  }
+
+  // Toggle Blood Test Quick Chip
+  function handleToggleBloodTest(chip: string) {
+    const clean = chip.trim();
+    if (!clean) return;
+    const current = clinical.investigationResults?.labs?.trim() ?? "";
+    const lines = current.split("\n").map((l) => l.trim()).filter(Boolean);
+    const exists = lines.some(
+      (l) => l.replace(/^•\s*/, "").toLowerCase() === clean.toLowerCase()
+    );
+    let next = "";
+    if (exists) {
+      const remaining = lines.filter(
+        (l) => l.replace(/^•\s*/, "").toLowerCase() !== clean.toLowerCase()
+      );
+      next = remaining.join("\n");
+    } else {
+      next = current ? `${current}\n• ${clean}` : `• ${clean}`;
+    }
+    onClinicalChange({
+      ...clinical,
+      investigationResults: {
+        ...(clinical.investigationResults ?? {}),
+        labs: next,
+      },
+    });
+  }
+
+  const selectedImagingList = useMemo(() => {
+    const txt = clinical.investigationResults?.imaging ?? "";
+    return txt
+      .split("\n")
+      .map((l) => l.replace(/^•\s*/, "").trim().toLowerCase())
+      .filter(Boolean);
+  }, [clinical.investigationResults?.imaging]);
+
+  const selectedBloodTestsList = useMemo(() => {
+    const txt = clinical.investigationResults?.labs ?? "";
+    return txt
+      .split("\n")
+      .map((l) => l.replace(/^•\s*/, "").trim().toLowerCase())
+      .filter(Boolean);
+  }, [clinical.investigationResults?.labs]);
 
   // Investigations state
   const investigationText = useMemo(() => {
@@ -1969,27 +2086,33 @@ export function DoctorFastConsultation({
             )}
           </div>
 
-          {/* SECTION 6: INVESTIGATION RESULTS */}
-          <div id="sec-investigations" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
+          {/* SECTION 6: IMAGING INVESTIGATIONS (MRI, CT SCANS, X-RAYS, USG, DEXA) */}
+          <div id="sec-imaging" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
+            <span id="sec-investigations" className="sr-only" />
             <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
               <div className="flex items-center gap-2.5">
-                <Icon icon={faFlaskVial} className="size-3.5 text-slate-600 dark:text-slate-300" />
+                <Icon icon={faXRay} className="size-3.5 text-sky-600 dark:text-sky-400" />
                 <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-                  Investigation Results
+                  Imaging (MRI / CT / X-Ray / USG)
                 </span>
+                {Boolean(clinical.investigationResults?.imaging?.trim()) && (
+                  <span className="rounded bg-sky-100 dark:bg-sky-950/60 px-1.5 py-0.2 text-[10px] font-bold text-sky-800 dark:text-sky-300">
+                    Advised
+                  </span>
+                )}
               </div>
 
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => handleOpenMacro("investigations", "investigations")}
+                  onClick={() => handleOpenMacro("imaging", "imaging")}
                   className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
                 >
                   <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
                   <span>Macro Text</span>
                 </button>
 
-                {investigationText.trim() && (
+                {Boolean(clinical.investigationResults?.imaging?.trim()) && (
                   <button
                     type="button"
                     onClick={() =>
@@ -1997,9 +2120,7 @@ export function DoctorFastConsultation({
                         ...clinical,
                         investigationResults: {
                           ...(clinical.investigationResults ?? {}),
-                          labs: "",
                           imaging: "",
-                          other: "",
                         },
                       })
                     }
@@ -2011,35 +2132,191 @@ export function DoctorFastConsultation({
 
                 <button
                   type="button"
-                  onClick={() => toggleSection("investigations")}
+                  onClick={() => toggleSection("imaging")}
                   className="text-slate-400 hover:text-slate-700 p-1"
                 >
-                  <Icon icon={collapsedSections.investigations ? faChevronDown : faChevronUp} className="size-3" />
+                  <Icon icon={collapsedSections.imaging ? faChevronDown : faChevronUp} className="size-3" />
                 </button>
               </div>
             </div>
 
-            {!collapsedSections.investigations && (
+            {!collapsedSections.imaging && (
               <div className="p-4 space-y-2.5">
+                {/* Common Imaging Quick Chips */}
+                <div className="flex flex-wrap items-center gap-1.5 pb-1">
+                  {[
+                    "MRI LS Spine",
+                    "MRI Knee Joint",
+                    "MRI Cervical Spine",
+                    "MRI Shoulder Joint",
+                    "CT LS Spine (3D)",
+                    "CT Knee Joint",
+                    "X-Ray Both Knees (AP Standing/Lat)",
+                    "X-Ray LS Spine (AP/Lat)",
+                    "X-Ray Cervical Spine (AP/Lat)",
+                    "X-Ray Pelvis with Hips (AP)",
+                    "USG Musculoskeletal",
+                    "DEXA Scan (BMD)",
+                  ].map((chip) => {
+                    const isSelected = selectedImagingList.some((s) => s === chip.toLowerCase());
+                    return (
+                      <button
+                        key={chip}
+                        type="button"
+                        onClick={() => handleToggleImaging(chip)}
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
+                          isSelected
+                            ? "bg-sky-100 dark:bg-sky-950/60 border-sky-300 dark:border-sky-700 text-sky-800 dark:text-sky-200 font-semibold"
+                            : "bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
+                        }`}
+                      >
+                        <span>{isSelected ? "✓" : "+"}</span>
+                        <span>{chip}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
                 <Textarea
-                  value={investigationText}
-                  onChange={(e) => handleInvestigationTextChange(e.target.value)}
-                  placeholder=""
-                  rows={2}
-                  className="w-full text-xs font-mono font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 focus:border-indigo-500 bg-white dark:bg-slate-900 rounded-lg"
+                  value={clinical.investigationResults?.imaging ?? ""}
+                  onChange={(e) =>
+                    onClinicalChange({
+                      ...clinical,
+                      investigationResults: {
+                        ...(clinical.investigationResults ?? {}),
+                        imaging: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder="Advised imaging orders (e.g. MRI LS Spine, X-Ray Both Knees Standing AP/Lat)..."
+                  rows={3}
+                  className="w-full text-xs font-mono font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 focus:border-sky-500 bg-white dark:bg-slate-900 rounded-lg"
                 />
               </div>
             )}
           </div>
 
-          {/* SECTION 7: OTHER TESTS */}
+          {/* SECTION 7: BLOOD TESTS (LABORATORY INVESTIGATIONS) */}
+          <div id="sec-blood-tests" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
+            <span id="sec-labs" className="sr-only" />
+            <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+              <div className="flex items-center gap-2.5">
+                <Icon icon={faFlaskVial} className="size-3.5 text-teal-600 dark:text-teal-400" />
+                <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                  Blood Tests (Labs / Pathology)
+                </span>
+                {Boolean(clinical.investigationResults?.labs?.trim()) && (
+                  <span className="rounded bg-teal-100 dark:bg-teal-900/60 px-1.5 py-0.2 text-[10px] font-bold text-teal-800 dark:text-teal-300">
+                    Advised
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleOpenMacro("bloodTests", "bloodTests")}
+                  className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
+                >
+                  <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
+                  <span>Macro Text</span>
+                </button>
+
+                {Boolean(clinical.investigationResults?.labs?.trim()) && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onClinicalChange({
+                        ...clinical,
+                        investigationResults: {
+                          ...(clinical.investigationResults ?? {}),
+                          labs: "",
+                        },
+                      })
+                    }
+                    className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
+                  >
+                    Clear
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => toggleSection("bloodTests")}
+                  className="text-slate-400 hover:text-slate-700 p-1"
+                >
+                  <Icon icon={collapsedSections.bloodTests ? faChevronDown : faChevronUp} className="size-3" />
+                </button>
+              </div>
+            </div>
+
+            {!collapsedSections.bloodTests && (
+              <div className="p-4 space-y-2.5">
+                {/* Common Blood Tests Quick Chips */}
+                <div className="flex flex-wrap items-center gap-1.5 pb-1">
+                  {[
+                    "CBC + ESR",
+                    "CRP (Quantitative)",
+                    "Serum Uric Acid",
+                    "Bone Mineral Profile (Ca, P, ALP, Vit D3)",
+                    "Rheumatoid Screen (RA + Anti-CCP)",
+                    "Vitamin D3 + B12",
+                    "HbA1c + Fasting Sugar",
+                    "LFT + KFT (Liver & Kidney)",
+                    "Pre-Op Coagulation (PT/INR)",
+                    "HLA-B27",
+                  ].map((chip) => {
+                    const isSelected = selectedBloodTestsList.some((s) => s === chip.toLowerCase());
+                    return (
+                      <button
+                        key={chip}
+                        type="button"
+                        onClick={() => handleToggleBloodTest(chip)}
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
+                          isSelected
+                            ? "bg-teal-100 dark:bg-teal-950/60 border-teal-300 dark:border-teal-700 text-teal-800 dark:text-teal-200 font-semibold"
+                            : "bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
+                        }`}
+                      >
+                        <span>{isSelected ? "✓" : "+"}</span>
+                        <span>{chip}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <Textarea
+                  value={clinical.investigationResults?.labs ?? ""}
+                  onChange={(e) =>
+                    onClinicalChange({
+                      ...clinical,
+                      investigationResults: {
+                        ...(clinical.investigationResults ?? {}),
+                        labs: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder="Advised blood tests (e.g. CBC with ESR, CRP Quantitative, Serum Uric Acid, Vit D3)..."
+                  rows={3}
+                  className="w-full text-xs font-mono font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 focus:border-teal-500 bg-white dark:bg-slate-900 rounded-lg"
+                />
+              </div>
+            )}
+          </div>
+
+          {/* SECTION 8: OTHER DIAGNOSTIC TESTS */}
           <div id="sec-other-tests" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
             <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
               <div className="flex items-center gap-2.5">
-                <Icon icon={faFlaskVial} className="size-3.5 text-slate-600 dark:text-slate-300" />
+                <Icon icon={faMicroscope} className="size-3.5 text-slate-600 dark:text-slate-300" />
                 <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-                  Other Tests
+                  Other Diagnostic Tests
                 </span>
+                {Boolean((clinical.investigationResults as any)?.other?.trim()) && (
+                  <span className="rounded bg-slate-200 dark:bg-slate-700 px-1.5 py-0.2 text-[10px] font-bold text-slate-800 dark:text-slate-300">
+                    Advised
+                  </span>
+                )}
               </div>
 
               <div className="flex items-center gap-2">
@@ -2084,85 +2361,9 @@ export function DoctorFastConsultation({
                       },
                     })
                   }
-                  placeholder=""
+                  placeholder="Other diagnostic procedures (e.g. EMG / NCV Study, Synovial Joint Fluid Analysis, ECG)..."
                   rows={2}
                   className="w-full text-xs font-mono font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 focus:border-indigo-500 bg-white dark:bg-slate-900 rounded-lg"
-                />
-              </div>
-            )}
-          </div>
-
-
-          {/* SECTION 8: ADVISED INVESTIGATIONS */}
-          <div id="sec-advised-investigations" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-              <div className="flex items-center gap-2.5">
-                <Icon icon={faFlaskVial} className="size-3.5 text-slate-600 dark:text-slate-300" />
-                <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-                  Advised Investigations
-                </span>
-                {clinical.investigationResults?.imaging?.trim() && (
-                  <span className="rounded bg-teal-100 dark:bg-teal-900/60 px-1.5 py-0.2 text-[10px] font-bold text-teal-800 dark:text-teal-300">
-                    Advised
-                  </span>
-                )}
-              </div>
-
-              <div className="flex items-center gap-2">
-                {/* Macro Text Button */}
-                <button
-                  type="button"
-                  onClick={() => handleOpenMacro("investigations", "investigations")}
-                  className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
-                >
-                  <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />
-                  <span>Macro Text</span>
-                </button>
-
-                {clinical.investigationResults?.imaging?.trim() && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onClinicalChange({
-                        ...clinical,
-                        investigationResults: {
-                          ...(clinical.investigationResults ?? {}),
-                          imaging: "",
-                        },
-                      })
-                    }
-                    className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer px-1.5"
-                  >
-                    Clear
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => toggleSection("advisedInvestigations")}
-                  className="text-slate-400 hover:text-slate-700 p-1"
-                >
-                  <Icon icon={collapsedSections.advisedInvestigations ? faChevronDown : faChevronUp} className="size-3" />
-                </button>
-              </div>
-            </div>
-
-            {!collapsedSections.advisedInvestigations && (
-              <div className="p-4 space-y-2.5">
-                <Textarea
-                  value={clinical.investigationResults?.imaging ?? ""}
-                  onChange={(e) =>
-                    onClinicalChange({
-                      ...clinical,
-                      investigationResults: {
-                        ...(clinical.investigationResults ?? {}),
-                        imaging: e.target.value,
-                      },
-                    })
-                  }
-                  placeholder=""
-                  rows={2}
-                  className="w-full text-xs font-mono font-medium resize-none leading-relaxed border-slate-200 dark:border-slate-700 focus:border-teal-500 bg-white dark:bg-slate-900 rounded-lg"
                 />
               </div>
             )}

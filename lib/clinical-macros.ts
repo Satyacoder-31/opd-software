@@ -5,6 +5,8 @@ export type ClinicalMacroCategory =
   | "examination"
   | "diagnosis"
   | "investigations"
+  | "imaging"
+  | "bloodTests"
   | "procedures"
   | "advice"
   | "plan"
@@ -367,69 +369,192 @@ export const BUILTIN_CLINICAL_MACROS: ClinicalMacro[] = [
   },
 
   // =========================================================================
-  // 6. INVESTIGATIONS MACROS
+  // 6A. IMAGING INVESTIGATIONS MACROS (MRI, CT Scans, X-Rays, USG, DEXA)
   // =========================================================================
   {
-    id: "macro-inv-knee-xray",
-    code: "X-RAY BOTH KNEES",
-    category: "investigations",
-    description: "X-Ray Both Knee Joints AP (Standing Weight-Bearing) & Lateral Views",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-inv-spine-xray",
-    code: "X-RAY LS SPINE",
-    category: "investigations",
-    description: "X-Ray Lumbosacral (LS) Spine AP & Lateral Views",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-inv-mri-spine",
+    id: "macro-img-mri-ls-spine",
     code: "MRI LS SPINE",
-    category: "investigations",
-    description: "MRI Lumbosacral Spine with Whole Spine Screening",
+    category: "imaging",
+    description: "MRI Lumbosacral Spine with Whole Spine Screening: Evaluation of thecal sac compression, disc herniation/prolapse, canal stenosis, and nerve root impingement at L3-L4, L4-L5, and L5-S1 levels.",
     isBuiltIn: true,
   },
   {
-    id: "macro-inv-cervical-xray",
-    code: "X-RAY CERVICAL SPINE",
-    category: "investigations",
-    description: "X-Ray Cervical Spine AP, Lateral & Flexion-Extension Dynamic Views",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-inv-shoulder-xray",
-    code: "X-RAY SHOULDER",
-    category: "investigations",
-    description: "X-Ray Shoulder Joint AP (True Grashey View) and Axillary Lateral Views",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-inv-mri-knee",
+    id: "macro-img-mri-knee",
     code: "MRI KNEE JOINT",
-    category: "investigations",
-    description: "MRI Knee Joint (Evaluation of Meniscal Tears, Cruciate Ligaments & Cartilage Defect)",
+    category: "imaging",
+    description: "MRI Knee Joint (Right / Left): Detailed evaluation of medial/lateral meniscal tears, ACL/PCL ligament integrity, chondral surface wear, and joint effusion.",
     isBuiltIn: true,
   },
   {
-    id: "macro-inv-blood-arthritis",
+    id: "macro-img-mri-cervical",
+    code: "MRI CERVICAL SPINE",
+    category: "imaging",
+    description: "MRI Cervical Spine: Evaluation of disc osteophyte complexes, neural foraminal narrowing, and cord signal intensity from C3 to C7.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-img-mri-shoulder",
+    code: "MRI SHOULDER ROTATOR CUFF",
+    category: "imaging",
+    description: "MRI Shoulder Joint (Right / Left): Rotator cuff protocol (supraspinatus, infraspinatus, subscapularis), subacromial impingement, and labral tears.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-img-ct-ls-spine",
+    code: "CT SCAN LS SPINE 3D",
+    category: "imaging",
+    description: "CT Scan Lumbosacral Spine with 3D Reconstruction: High-resolution evaluation of pars interarticularis defect (spondylolysis), facet arthropathy, and bony canal architecture.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-img-ct-knee",
+    code: "CT SCAN KNEE JOINT",
+    category: "imaging",
+    description: "CT Scan Knee Joint with 3D Reconstruction: Assessment of articular surface congruity, subchondral bone remodeling, osteophytes, and alignment.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-img-ct-cervical",
+    code: "CT SCAN CERVICAL SPINE",
+    category: "imaging",
+    description: "CT Scan Cervical Spine with Multiplanar Reconstruction: Assessment of bony spinal canal, uncovertebral joints, and ossification of posterior longitudinal ligament (OPLL).",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-img-xray-both-knees",
+    code: "X-RAY BOTH KNEES (STANDING)",
+    category: "imaging",
+    description: "Digital X-Ray Both Knee Joints AP (Standing Weight-Bearing) & Lateral Views, plus Skyline patellar view. Assess joint space reduction, osteophytes, and subchondral sclerosis.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-img-xray-ls-spine",
+    code: "X-RAY LS SPINE (AP/LAT)",
+    category: "imaging",
+    description: "Digital X-Ray Lumbosacral (LS) Spine AP & Lateral Views: Assess vertebral height, lumbo-sacral lordosis, spondylolisthesis, and degenerative disc narrowing.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-img-xray-cervical",
+    code: "X-RAY CERVICAL (AP/LAT/FLEX-EXT)",
+    category: "imaging",
+    description: "Digital X-Ray Cervical Spine AP, Lateral & Dynamic Flexion-Extension Views: Assess cervical lordosis, disc spaces, uncovertebral joints, and segment stability.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-img-xray-pelvis-hips",
+    code: "X-RAY PELVIS WITH BOTH HIPS",
+    category: "imaging",
+    description: "Digital X-Ray Pelvis with Both Hips (AP Standing View): Evaluation of bilateral femoral head sphericity, joint space, acetabular coverage, and sacroiliac joints.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-img-xray-shoulder",
+    code: "X-RAY SHOULDER (AP/LAT)",
+    category: "imaging",
+    description: "Digital X-Ray Shoulder Joint AP (True Grashey View) and Axillary Lateral Views: Evaluation of glenohumeral joint space, acromial morphology, and calcific tendinitis.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-img-xray-ankle",
+    code: "X-RAY ANKLE (AP/LAT/MORTISE)",
+    category: "imaging",
+    description: "Digital X-Ray Ankle Joint AP, Lateral, and Mortise Views: Evaluate syndesmosis clear space, malleolar integrity, talar tilt, and joint congruence.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-img-usg-msk",
+    code: "USG MUSCULOSKELETAL",
+    category: "imaging",
+    description: "High-Resolution Musculoskeletal Ultrasound (USG): Evaluation of superficial soft tissue swelling, tendon tears, synovitis, joint effusion, and fluid collection.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-img-dexa-scan",
+    code: "DEXA BONE MINERAL DENSITY",
+    category: "imaging",
+    description: "Dual-Energy X-Ray Absorptiometry (DEXA) Scan: Bone Mineral Density of Lumbar Spine (L1-L4) and Bilateral Femoral Necks / Total Hip (T-score & Z-score assessment).",
+    isBuiltIn: true,
+  },
+
+  // =========================================================================
+  // 6B. BLOOD TESTS & LABORATORY INVESTIGATIONS MACROS
+  // =========================================================================
+  {
+    id: "macro-lab-arthritis-panel",
     code: "ARTHRITIS SCREEN PANEL",
-    category: "investigations",
-    description: "Complete Blood Count (CBC), ESR, C-Reactive Protein (CRP Quantitative), Serum Uric Acid, Rheumatoid Factor (RA Factor)",
+    category: "bloodTests",
+    description: "Complete Blood Count (CBC) with ESR, Quantitative C-Reactive Protein (CRP), Serum Uric Acid, Rheumatoid Factor (RA Quantitative), Anti-CCP Antibodies.",
     isBuiltIn: true,
   },
   {
-    id: "macro-inv-bone-profile",
+    id: "macro-lab-bone-profile",
     code: "BONE MINERAL PROFILE",
-    category: "investigations",
-    description: "Serum Calcium, Serum Phosphorus, Serum Alkaline Phosphatase (ALP), 25-OH Vitamin D3, Serum Uric Acid",
+    category: "bloodTests",
+    description: "Serum Calcium (Total & Ionized), Serum Phosphorus, Serum Alkaline Phosphatase (ALP), Serum 25-Hydroxy Vitamin D3, Serum Uric Acid, Serum Albumin.",
     isBuiltIn: true,
   },
   {
-    id: "macro-inv-dexa-scan",
-    code: "DEXA BONE SCAN",
-    category: "investigations",
-    description: "Dual-Energy X-Ray Absorptiometry (DEXA) Scan - Lumbar Spine (L1-L4) and Bilateral Femoral Necks",
+    id: "macro-lab-cbc-esr",
+    code: "CBC + ESR HEMOGRAM",
+    category: "bloodTests",
+    description: "Complete Blood Count (CBC / Hemogram): Hemoglobin, TLC, DLC, Platelet Count, RBC Indices, and Erythrocyte Sedimentation Rate (ESR).",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-lab-crp-esr",
+    code: "CRP QUANTITATIVE & ESR",
+    category: "bloodTests",
+    description: "C-Reactive Protein (CRP Quantitative / hs-CRP) and Erythrocyte Sedimentation Rate (ESR) for assessing active inflammation and monitoring response to therapy.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-lab-uric-acid",
+    code: "SERUM URIC ACID",
+    category: "bloodTests",
+    description: "Serum Uric Acid level (fasting) for suspected Gouty Arthritis and hyperuricemia workup.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-lab-ra-anticcp",
+    code: "RA FACTOR & ANTI-CCP",
+    category: "bloodTests",
+    description: "Rheumatoid Factor (RA IgM quantitative) and Anti-Cyclic Citrullinated Peptide (Anti-CCP) Antibodies for serological joint evaluation.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-lab-diabetic-screen",
+    code: "HBA1C & BLOOD SUGAR",
+    category: "bloodTests",
+    description: "HbA1c (Glycated Hemoglobin), Fasting Blood Sugar (FBS), and Post-Prandial Blood Sugar (PPBS) for diabetic control assessment.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-lab-neuro-nutritional",
+    code: "VITAMIN D3 & B12",
+    category: "bloodTests",
+    description: "Serum 25-Hydroxy Vitamin D3 [25(OH)D] and Serum Vitamin B12 (Cyanocobalamin) for musculoskeletal pain, fatigue, and peripheral neuropathy.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-lab-preop-workup",
+    code: "PRE-OP ROUTINE LABS",
+    category: "bloodTests",
+    description: "Complete Blood Count (CBC), Blood Group & Rh typing, Fasting Blood Sugar, Kidney Function Test (Serum Creatinine, Blood Urea), Liver Function Test (LFT), and Coagulation Profile (PT/INR, APTT).",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-lab-kft-lft",
+    code: "KFT & LFT ORGAN PROFILE",
+    category: "bloodTests",
+    description: "Kidney Function Test (Blood Urea, Serum Creatinine, Electrolytes) and Liver Function Test (Bilirubin, SGOT, SGPT, ALP, Total Protein) prior to initiating long-term analgesics.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-lab-hla-b27",
+    code: "HLA-B27 DNA / FLOW",
+    category: "bloodTests",
+    description: "HLA-B27 Testing (PCR / Flow Cytometry) for Ankylosing Spondylitis and seronegative spondyloarthropathy evaluation.",
     isBuiltIn: true,
   },
 

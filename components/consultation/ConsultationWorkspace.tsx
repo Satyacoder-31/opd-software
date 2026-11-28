@@ -1100,6 +1100,8 @@ export function ConsultationWorkspace({
               type="button"
               onClick={() => {
                 const el =
+                  document.getElementById("sec-imaging") ||
+                  document.getElementById("sec-blood-tests") ||
                   document.getElementById("sec-advised-investigations") ||
                   document.getElementById("sec-investigations");
                 if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });

@@ -67,8 +67,18 @@ export function MacroTextModal({
 
   const filteredMacros = useMemo(() => {
     return macros.filter((m) => {
-      if (activeCategory !== "all" && m.category !== activeCategory && m.category !== "all") {
-        return false;
+      if (activeCategory !== "all") {
+        if (activeCategory === "investigations") {
+          if (
+            m.category !== "investigations" &&
+            m.category !== "imaging" &&
+            m.category !== "bloodTests"
+          ) {
+            return false;
+          }
+        } else if (m.category !== activeCategory && m.category !== "all") {
+          return false;
+        }
       }
       if (!search.trim()) return true;
       const q = search.toLowerCase();
@@ -220,7 +230,9 @@ export function MacroTextModal({
                 { id: "currentMeds", label: "Current Meds" },
                 { id: "examination", label: "Examination" },
                 { id: "diagnosis", label: "Diagnosis" },
-                { id: "investigations", label: "Investigations" },
+                { id: "imaging", label: "Imaging (MRI/CT/X-Ray)" },
+                { id: "bloodTests", label: "Blood Tests (Labs)" },
+                { id: "investigations", label: "All Investigations" },
                 { id: "procedures", label: "Procedures" },
                 { id: "advice", label: "Advice" },
                 { id: "plan", label: "Plan" },
@@ -323,7 +335,9 @@ export function MacroTextModal({
                     <option value="currentMeds">Current Medication</option>
                     <option value="examination">Examination</option>
                     <option value="diagnosis">Diagnosis</option>
-                    <option value="investigations">Investigations</option>
+                    <option value="imaging">Imaging (MRI, CT, X-Ray, USG)</option>
+                    <option value="bloodTests">Blood Tests (Labs / Pathology)</option>
+                    <option value="investigations">All Investigations</option>
                     <option value="procedures">Procedures</option>
                     <option value="advice">Advice</option>
                     <option value="plan">Plan</option>
