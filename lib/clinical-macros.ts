@@ -563,46 +563,6 @@ export const BUILTIN_CLINICAL_MACROS: ClinicalMacro[] = [
     isBuiltIn: true,
   },
   {
-    id: "macro-plan-ankle-sprain",
-    code: "PLAN: ANKLE SPRAIN CONSERVATIVE",
-    category: "advice",
-    description:
-      "• Rest and protection with supportive elastic ankle brace\n• Ice pack application (15 mins 3-4 times daily)\n• Elevation on pillows above heart level\n• Short-term NSAID & anti-edema medication for 5 days\n• Review after 5 days with repeat assessment",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-plan-sciatica",
-    code: "PLAN: SCIATICA CONSERVATIVE",
-    category: "advice",
-    description:
-      "• Conservative management with short-term NSAID & neuropathic agent (Pregabalin/Methylcobalamin)\n• Lumbar spinal support belt while standing/travelling\n• Physical therapy & core stabilization once acute spasm subsides\n• MRI screening if radicular pain persists after 2 weeks",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-plan-knee-oa",
-    code: "PLAN: KNEE OA MANAGEMENT",
-    category: "advice",
-    description:
-      "• Medical symptom control: NSAID + Gastroprotection for 5-7 days\n• Lifestyle modification: avoid deep squatting and stairs\n• Isometric quadriceps strengthening daily\n• Consider intra-articular Viscosupplementation / PRP if conservative management yields incomplete relief",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-plan-cervical-spondylosis",
-    code: "PLAN: CERVICAL SPONDYLOSIS",
-    category: "advice",
-    description:
-      "• Short-term NSAID with skeletal muscle relaxant for 5 days\n• Ergonomic computer monitor adjustment & neck posture correction\n• Cervical isometric exercises once acute spasm settles\n• Review in OPD after 7 days",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-plan-frozen-shoulder",
-    code: "PLAN: FROZEN SHOULDER REHAB",
-    category: "advice",
-    description:
-      "• Anti-inflammatory analgesic course for 7 days\n• Glenohumeral active assisted stretching (Codman pendulum, finger ladder exercises)\n• Intra-articular corticosteroid infiltration if pain severely limits physical therapy\n• Review in OPD after 2 weeks",
-    isBuiltIn: true,
-  },
-  {
     id: "macro-teriparat",
     code: "TERIPARAT",
     category: "advice",
@@ -680,6 +640,122 @@ export const BUILTIN_CLINICAL_MACROS: ClinicalMacro[] = [
     category: "advice",
     description:
       "STRICTLY AVOID HIGH PURINE FOODS: RED MEAT, ORGAN MEATS, SEAFOOD, BEER & ALCOHOL, SWEETENED DRINKS. DRINK AT LEAST 3-4 LITERS OF WATER DAILY. REGULAR 30 MIN WALKING ONCE ACUTE FLARE SUBSIDES.",
+    isBuiltIn: true,
+  },
+
+  // =========================================================================
+  // 9. TREATMENT PLAN & SURGICAL MANAGEMENT MACROS (Doctor's Clinical Plan)
+  // =========================================================================
+  {
+    id: "macro-plan-conservative-gen",
+    code: "PLAN: CONSERVATIVE MANAGEMENT",
+    category: "plan",
+    description:
+      "• Medical Symptom Control: Short-course NSAIDs + Gastroprotection (PPI) + Skeletal Muscle Relaxant for 5-7 days\n• Activity Modification: Avoid aggravating movements, prolonged standing/sitting, and lifting heavy weights\n• Physical Therapy: Structured rehabilitation & isometric strengthening after acute pain settles\n• Re-evaluation: Review in OPD after 1-2 weeks or SOS if pain worsens",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-plan-ankle-sprain",
+    code: "PLAN: ANKLE SPRAIN CONSERVATIVE",
+    category: "plan",
+    description:
+      "• R.I.C.E. Protocol: Rest, ice pack (15 mins 3-4x/day), compression with elastic ankle binder, limb elevation\n• Pharmacotherapy: Short-term NSAID & anti-edema medication (trypsin-chymotrypsin/serratiopeptidase) for 5 days\n• Weight Bearing: Partial weight bearing with ankle support as tolerated; avoid uneven surfaces\n• Review: Follow up in OPD after 5-7 days with repeat physical examination",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-plan-sciatica",
+    code: "PLAN: SCIATICA CONSERVATIVE",
+    category: "plan",
+    description:
+      "• Medical Management: Analgesics + Neuropathic agent (Pregabalin / Methylcobalamin) for 2-3 weeks\n• Spinal Support: Lumbar corset support belt while travelling and prolonged standing\n• Physiotherapy: Core spinal stabilization & McKenzie extension exercises once acute pain subsides\n• Advanced Imaging: Advise MRI Lumbosacral spine if radicular symptoms persist beyond 2 weeks",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-plan-knee-oa",
+    code: "PLAN: KNEE OA STEPWISE MANAGEMENT",
+    category: "plan",
+    description:
+      "• Symptom Relief: Short-course oral analgesics + topical anti-inflammatory gel as needed\n• Joint Protection: Avoid deep knee bending, floor sitting, cross-legged postures, and repetitive stair climbing\n• Exercise: Daily isometric quadriceps strengthening and hamstring stretching\n• Interventional Options: Consider intra-articular Viscosupplementation (Hyaluronic Acid) or PRP injection if conservative measures fail\n• Surgical Option: Advise Total Knee Arthroplasty (TKR) if Grade 3-4 OA with persistent functional disability",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-plan-cervical-spondylosis",
+    code: "PLAN: CERVICAL SPONDYLOSIS",
+    category: "plan",
+    description:
+      "• Medical Protocol: Short-term NSAID + muscle relaxant for 5 days\n• Ergonomics: Screen height adjustment at eye level, ergonomic neck support, avoid sustained downward gaze\n• Rehabilitation: Isometric cervical neck strengthening exercises after acute spasm subsides\n• Follow-up: Review in OPD after 7-10 days",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-plan-frozen-shoulder",
+    code: "PLAN: FROZEN SHOULDER REHAB",
+    category: "plan",
+    description:
+      "• Analgesic Cover: Anti-inflammatory medications for 7-10 days\n• Mobilization Exercises: Glenohumeral active-assisted range of motion (Codman pendulum swings, finger wall ladder)\n• Infiltration Option: Intra-articular subacromial/glenohumeral corticosteroid injection if pain severely restricts physiotherapy\n• Review: Re-evaluate range of motion in OPD after 2-3 weeks",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-plan-plantar-fasciitis",
+    code: "PLAN: PLANTAR FASCIITIS",
+    category: "plan",
+    description:
+      "• Mechanical Offloading: Silicone heel cups / cushioned arch support footwear strictly indoors and outdoors\n• Home Physical Therapy: Plantar fascia stretching, calf muscle wall stretches, frozen water bottle roll (10 mins morning & night)\n• Medical Treatment: Short-term NSAID for 5-7 days\n• Advanced Interventions: Night splints, local PRP / corticosteroid infiltration, or shockwave therapy if resistant",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-plan-surg-tkr",
+    code: "PLAN: TKR (KNEE REPLACEMENT) SURGERY",
+    category: "plan",
+    description:
+      "PLANNED SURGERY: TOTAL KNEE ARTHROPLASTY (TKR)\n• Pre-Op Clearance: Pre-Anesthetic Checkup (PAC), Cardiology 2D Echo, Blood sugar & renal function tests\n• Blood Arrangement: Crossmatch 1 unit Packed Red Blood Cells (PRBC)\n• Pre-Op Medication: Stop blood thinners 5-7 days prior. Chlorhexidine scrub night before\n• Planned Implant: Cemented Posterior Stabilized / Cruciate Retaining Total Knee Prosthesis\n• Post-Op Protocol: Day 1 walker mobilization, pneumatic compression boots, low molecular weight heparin (LMWH) DVT prophylaxis",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-plan-surg-thr",
+    code: "PLAN: THR (HIP REPLACEMENT) SURGERY",
+    category: "plan",
+    description:
+      "PLANNED SURGERY: TOTAL HIP ARTHROPLASTY (THR)\n• Pre-Op Workup: 3D Acetabular & Femoral canal templating on digital pelvis AP & lateral X-rays\n• Medical Fitness: Complete PAC, Cardiology, and dental/urine culture clearance to rule out infection sources\n• Planned Implant: Uncemented Modular Total Hip System (Porous acetabular cup + Ceramic/Metal head on highly crosslinked polyethylene)\n• Post-Op Protocol: Strict dislocation precautions for 12 weeks, abduction pillow, DVT prophylaxis, walker mobilization Day 1",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-plan-surg-acl",
+    code: "PLAN: ARTHROSCOPIC ACL RECONSTRUCTION",
+    category: "plan",
+    description:
+      "PLANNED SURGERY: ARTHROSCOPIC ACL RECONSTRUCTION\n• Pre-Op Evaluation: High-resolution MRI review, pre-hab knee range of motion\n• Graft Planned: Quadrupled Semitendinosus-Gracilis (STG) autograft / Bone-Patellar Tendon-Bone (BTB) autograft\n• Concomitant Procedure: Diagnostic arthroscopy, meniscus repair / balancing as indicated\n• Fixation Devices: Suspensory adjustable loop cortical button on femur, bio-absorbable / PEEK interference screw on tibia\n• Post-Op Plan: Long knee extension brace locked at 0°, partial crutch walking, portal inspection Day 3",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-plan-surg-meniscus",
+    code: "PLAN: MENISCUS SURGERY (ARTHROSCOPIC)",
+    category: "plan",
+    description:
+      "PLANNED PROCEDURE: KNEE ARTHROSCOPY + MENISCAL INTERVENTION\n• Pre-Op Assessment: Diagnostic knee arthroscopy under spinal/regional anesthesia\n• Meniscus Repair: If red-white / red-red zone tear: Inside-Out / All-Inside suture anchor fixation + 4 weeks non-weight bearing\n• Partial Meniscectomy: If degenerative complex macerated tear: Minimal contouring preserving peripheral rim + Day 1 weight bearing",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-plan-surg-orif",
+    code: "PLAN: FRACTURE ORIF / FIXATION SURGERY",
+    category: "plan",
+    description:
+      "PLANNED SURGERY: OPEN REDUCTION AND INTERNAL FIXATION (ORIF)\n• Pre-Op Care: Temporary splinting / Bohler-Braun skeletal traction until soft tissue wrinkle sign appears\n• Surgical Approach: Anatomical reduction and rigid internal fixation with Anatomical Locking Compression Plate (LCP) and cortical/cancellous screws\n• Post-Op Protocol: Strict limb elevation on Bohler frame/pillows, non-weight bearing 6-8 weeks, check X-ray Day 1",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-plan-surg-spine",
+    code: "PLAN: SPINE DISCECTOMY / DECOMPRESSION",
+    category: "plan",
+    description:
+      "PLANNED SURGERY: LUMBAR MICRODISCECTOMY / DECOMPRESSION\n• Imaging Review: High-definition Lumbar MRI & dynamic flexion-extension X-rays\n• Surgical Procedure: Targeted laminotomy, flavectomy, nerve root decompression, and fragment discectomy\n• Post-Op Care: Log-roll turning, early mobilization with rigid LS belt on Day 1-2, stitch removal Day 12",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-plan-injection",
+    code: "PLAN: INTRA-ARTICULAR INJECTION THERAPY",
+    category: "plan",
+    description:
+      "PLANNED PROCEDURE: INTRA-ARTICULAR INJECTION\n• Procedure: Sterile joint infiltration under complete aseptic precautions (Spirit + Betadine paint & drape)\n• Agent: High-molecular-weight Hyaluronic Acid (Viscosupplementation) / Autologous Platelet-Rich Plasma (PRP) / Depot Corticosteroid with local anesthetic\n• Post-Procedure: Local ice application for 15 mins, rest joint for 24-48 hours, follow up in OPD at 3 weeks",
     isBuiltIn: true,
   },
 ];
