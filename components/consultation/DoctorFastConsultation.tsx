@@ -1072,76 +1072,6 @@ export function DoctorFastConsultation({
     });
   }
 
-  // Toggle Imaging Quick Chip
-  function handleToggleImaging(chip: string) {
-    const clean = chip.trim();
-    if (!clean) return;
-    const current = clinical.investigationResults?.imaging?.trim() ?? "";
-    const lines = current.split("\n").map((l) => l.trim()).filter(Boolean);
-    const exists = lines.some(
-      (l) => l.replace(/^•\s*/, "").toLowerCase() === clean.toLowerCase()
-    );
-    let next = "";
-    if (exists) {
-      const remaining = lines.filter(
-        (l) => l.replace(/^•\s*/, "").toLowerCase() !== clean.toLowerCase()
-      );
-      next = remaining.join("\n");
-    } else {
-      next = current ? `${current}\n• ${clean}` : `• ${clean}`;
-    }
-    onClinicalChange({
-      ...clinical,
-      investigationResults: {
-        ...(clinical.investigationResults ?? {}),
-        imaging: next,
-      },
-    });
-  }
-
-  // Toggle Blood Test Quick Chip
-  function handleToggleBloodTest(chip: string) {
-    const clean = chip.trim();
-    if (!clean) return;
-    const current = clinical.investigationResults?.labs?.trim() ?? "";
-    const lines = current.split("\n").map((l) => l.trim()).filter(Boolean);
-    const exists = lines.some(
-      (l) => l.replace(/^•\s*/, "").toLowerCase() === clean.toLowerCase()
-    );
-    let next = "";
-    if (exists) {
-      const remaining = lines.filter(
-        (l) => l.replace(/^•\s*/, "").toLowerCase() !== clean.toLowerCase()
-      );
-      next = remaining.join("\n");
-    } else {
-      next = current ? `${current}\n• ${clean}` : `• ${clean}`;
-    }
-    onClinicalChange({
-      ...clinical,
-      investigationResults: {
-        ...(clinical.investigationResults ?? {}),
-        labs: next,
-      },
-    });
-  }
-
-  const selectedImagingList = useMemo(() => {
-    const txt = clinical.investigationResults?.imaging ?? "";
-    return txt
-      .split("\n")
-      .map((l) => l.replace(/^•\s*/, "").trim().toLowerCase())
-      .filter(Boolean);
-  }, [clinical.investigationResults?.imaging]);
-
-  const selectedBloodTestsList = useMemo(() => {
-    const txt = clinical.investigationResults?.labs ?? "";
-    return txt
-      .split("\n")
-      .map((l) => l.replace(/^•\s*/, "").trim().toLowerCase())
-      .filter(Boolean);
-  }, [clinical.investigationResults?.labs]);
-
   // Investigations state
   const investigationText = useMemo(() => {
     const imaging = clinical.investigationResults?.imaging?.trim() ?? "";
@@ -2141,42 +2071,7 @@ export function DoctorFastConsultation({
             </div>
 
             {!collapsedSections.imaging && (
-              <div className="p-4 space-y-2.5">
-                {/* Common Imaging Quick Chips */}
-                <div className="flex flex-wrap items-center gap-1.5 pb-1">
-                  {[
-                    "MRI LS Spine",
-                    "MRI Knee Joint",
-                    "MRI Cervical Spine",
-                    "MRI Shoulder Joint",
-                    "CT LS Spine (3D)",
-                    "CT Knee Joint",
-                    "X-Ray Both Knees (AP Standing/Lat)",
-                    "X-Ray LS Spine (AP/Lat)",
-                    "X-Ray Cervical Spine (AP/Lat)",
-                    "X-Ray Pelvis with Hips (AP)",
-                    "USG Musculoskeletal",
-                    "DEXA Scan (BMD)",
-                  ].map((chip) => {
-                    const isSelected = selectedImagingList.some((s) => s === chip.toLowerCase());
-                    return (
-                      <button
-                        key={chip}
-                        type="button"
-                        onClick={() => handleToggleImaging(chip)}
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
-                          isSelected
-                            ? "bg-sky-100 dark:bg-sky-950/60 border-sky-300 dark:border-sky-700 text-sky-800 dark:text-sky-200 font-semibold"
-                            : "bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
-                        }`}
-                      >
-                        <span>{isSelected ? "✓" : "+"}</span>
-                        <span>{chip}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
+              <div className="p-4">
                 <Textarea
                   value={clinical.investigationResults?.imaging ?? ""}
                   onChange={(e) =>
@@ -2251,40 +2146,7 @@ export function DoctorFastConsultation({
             </div>
 
             {!collapsedSections.bloodTests && (
-              <div className="p-4 space-y-2.5">
-                {/* Common Blood Tests Quick Chips */}
-                <div className="flex flex-wrap items-center gap-1.5 pb-1">
-                  {[
-                    "CBC + ESR",
-                    "CRP (Quantitative)",
-                    "Serum Uric Acid",
-                    "Bone Mineral Profile (Ca, P, ALP, Vit D3)",
-                    "Rheumatoid Screen (RA + Anti-CCP)",
-                    "Vitamin D3 + B12",
-                    "HbA1c + Fasting Sugar",
-                    "LFT + KFT (Liver & Kidney)",
-                    "Pre-Op Coagulation (PT/INR)",
-                    "HLA-B27",
-                  ].map((chip) => {
-                    const isSelected = selectedBloodTestsList.some((s) => s === chip.toLowerCase());
-                    return (
-                      <button
-                        key={chip}
-                        type="button"
-                        onClick={() => handleToggleBloodTest(chip)}
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
-                          isSelected
-                            ? "bg-teal-100 dark:bg-teal-950/60 border-teal-300 dark:border-teal-700 text-teal-800 dark:text-teal-200 font-semibold"
-                            : "bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
-                        }`}
-                      >
-                        <span>{isSelected ? "✓" : "+"}</span>
-                        <span>{chip}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
+              <div className="p-4">
                 <Textarea
                   value={clinical.investigationResults?.labs ?? ""}
                   onChange={(e) =>
