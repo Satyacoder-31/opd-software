@@ -90,3 +90,34 @@ export function rememberRecentMedicines(names: string[]): string[] {
   writeJsonArray(RECENTS_KEY, next);
   return next;
 }
+
+const INSTRUCTIONS_KEY = "emr.rx.instructions.v1";
+
+export function loadMedicineInstruction(name: string): string | null {
+  if (typeof window === "undefined") return null;
+  const key = normalizeDrugName(name);
+  if (!key) return null;
+  try {
+    const raw = window.localStorage.getItem(INSTRUCTIONS_KEY);
+    if (!raw) return null;
+    const map = JSON.parse(raw);
+    return typeof map[key] === "string" ? map[key] : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveMedicineInstruction(name: string, instruction: string): void {
+  if (typeof window === "undefined") return;
+  const key = normalizeDrugName(name);
+  const clean = instruction.trim();
+  if (!key || !clean) return;
+  try {
+    const raw = window.localStorage.getItem(INSTRUCTIONS_KEY);
+    const map = raw ? JSON.parse(raw) : {};
+    map[key] = clean;
+    window.localStorage.setItem(INSTRUCTIONS_KEY, JSON.stringify(map));
+  } catch {
+    // Storage quota or private browsing fallback
+  }
+}

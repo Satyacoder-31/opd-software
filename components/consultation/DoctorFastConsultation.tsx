@@ -53,6 +53,8 @@ import { listDrugSuggestions } from "@/actions/drug-catalog";
 import {
   loadFavoriteMedicines,
   rememberRecentMedicine,
+  loadMedicineInstruction,
+  saveMedicineInstruction,
 } from "@/lib/prescription-favorites";
 import {
   applyDrugDefaults,
@@ -1166,14 +1168,23 @@ export function DoctorFastConsultation({
     const unitVal = newMedUnit || "Tablet(s)";
     const durationUnitVal = newMedDurationUnit || "Day(s)";
 
+    const matchedSugg = findDrugSuggestion(drugSuggestions, trimmed);
+    const genericNameVal = (explicitMedicine?.genericName ?? matchedSugg?.genericName) || undefined;
+
     const newMed: Medicine = {
       name: trimmed,
+      genericName: genericNameVal,
       dosage: explicitMedicine?.dosage ?? `${doseVal} ${unitVal}`,
       route: explicitMedicine?.route ?? (newMedRoute || "Oral"),
       frequency: freqStr,
       duration: explicitMedicine?.duration ?? `${durationVal} ${durationUnitVal}`,
       instructions: explicitMedicine?.instructions ?? (newMedComments.trim() ? `${newMedMeal}; ${newMedComments.trim()}` : newMedMeal),
     };
+
+    // Save instructions so next time this medicine is selected, it auto-fills
+    if (newMedComments.trim()) {
+      saveMedicineInstruction(trimmed, newMedComments.trim());
+    }
 
     rememberRecentMedicine(newMed.name);
     const clean = medicines.filter((m) => m.name && m.name.trim().length > 0);
@@ -2690,8 +2701,26 @@ export function DoctorFastConsultation({
                         onSelectMedicine={(sugg) => {
                           setNewMedName(sugg.name);
                           if (sugg.defaults?.dosage) setNewMedDose(sugg.defaults.dosage.split(" ")[0] || "1");
-                          if (sugg.defaults?.frequency) setNewMedFreq(sugg.defaults.frequency);
-                          if (sugg.defaults?.duration) setNewMedDuration(sugg.defaults.duration.split(" ")[0] || "5");
+                          if (sugg.defaults?.frequency) {
+                            setNewMedFreq(sugg.defaults.frequency);
+                            if (sugg.defaults.frequency === "Once a week" || sugg.defaults.frequency.toLowerCase().includes("week")) {
+                              setNewMedDurationUnit("Week(s)");
+                              if (!newMedDuration || newMedDuration === "5") setNewMedDuration("4");
+                            }
+                          }
+                          if (sugg.defaults?.duration) {
+                            const durParts = sugg.defaults.duration.split(" ");
+                            setNewMedDuration(durParts[0] || "5");
+                            if (durParts[1]) setNewMedDurationUnit(durParts[1]);
+                          }
+
+                          // Auto-fill saved instructions previously entered for this medicine
+                          const savedInst = loadMedicineInstruction(sugg.name);
+                          if (savedInst) {
+                            setNewMedComments(savedInst);
+                          } else if (sugg.defaults?.instructions) {
+                            setNewMedComments(sugg.defaults.instructions);
+                          }
                         }}
                         onSubmit={handleAddFromApolloForm}
                         suggestions={drugSuggestions}
@@ -2742,7 +2771,21 @@ export function DoctorFastConsultation({
                       <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Frequency</label>
                       <select
                         value={newMedFreq}
-                        onChange={(e) => setNewMedFreq(e.target.value)}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setNewMedFreq(val);
+                          if (val === "Once a week" || val.toLowerCase().includes("week")) {
+                            setNewMedDurationUnit("Week(s)");
+                            if (!newMedDuration || newMedDuration === "5") {
+                              setNewMedDuration("4");
+                            }
+                          } else if (newMedDurationUnit === "Week(s)") {
+                            setNewMedDurationUnit("Day(s)");
+                            if (newMedDuration === "4") {
+                              setNewMedDuration("5");
+                            }
+                          }
+                        }}
                         className="w-full h-8 px-1 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium"
                       >
                         <option value="BD - Morning & Night">BD (Morning & Night)</option>
@@ -2947,6 +2990,11 @@ export function DoctorFastConsultation({
                                       <div className="font-bold text-slate-900 dark:text-white text-xs">
                                         {med.name}
                                       </div>
+                                      {(med.genericName || findDrugSuggestion(drugSuggestions, med.name)?.genericName) && (
+                                        <div className="text-[11px] text-teal-700 dark:text-teal-400 font-medium mt-0.5">
+                                          Salt: {med.genericName || findDrugSuggestion(drugSuggestions, med.name)?.genericName}
+                                        </div>
+                                      )}
                                       <span className="inline-block mt-0.5 rounded bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 px-1.5 py-0.2 text-[9px] font-bold">
                                         Regular
                                       </span>

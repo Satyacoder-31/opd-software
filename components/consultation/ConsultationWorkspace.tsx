@@ -183,13 +183,7 @@ export function ConsultationWorkspace({
   });
 
   const [medicines, setMedicines] = useState<Medicine[]>(() => {
-    if (
-      isFreshConsultation &&
-      previousVisit?.medicines &&
-      previousVisit.medicines.length > 0
-    ) {
-      return previousVisit.medicines;
-    }
+    // Start fresh from default empty medicine for new prescriptions (never auto-carry old saved visit)
     return initialMedicines.length > 0 ? initialMedicines : [emptyMedicine()];
   });
 

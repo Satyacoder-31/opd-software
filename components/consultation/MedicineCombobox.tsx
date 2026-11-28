@@ -43,12 +43,6 @@ type BrowseItem = {
 
 function formatBrowseHint(suggestion: DrugSuggestion): string {
   const parts: string[] = [];
-  if (
-    suggestion.genericName &&
-    normalizeDrugName(suggestion.genericName) !== normalizeDrugName(suggestion.name)
-  ) {
-    parts.push(`Generic: ${suggestion.genericName}`);
-  }
   const defaultSummary = formatDrugDefaultsSummary(suggestion.defaults);
   if (defaultSummary) {
     parts.push(defaultSummary);
@@ -386,6 +380,12 @@ export function MedicineCombobox({
                           </span>
                         ) : null}
                       </span>
+                      {item.suggestion.genericName &&
+                      normalizeDrugName(item.suggestion.genericName) !== normalizeDrugName(item.name) ? (
+                        <span className="mt-0.5 block truncate text-[11px] font-semibold text-teal-600 dark:text-teal-400">
+                          Salt: {item.suggestion.genericName}
+                        </span>
+                      ) : null}
                       {formatBrowseHint(item.suggestion) ? (
                         <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
                           {formatBrowseHint(item.suggestion)}
