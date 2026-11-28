@@ -3194,7 +3194,7 @@ export function DoctorFastConsultation({
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => handleOpenMacro("plan", "plan")}
+                  onClick={() => handleOpenMacro("plan", "advice")}
                   className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
                 >
                   <Icon icon={faFileLines} className="size-2.5 text-indigo-600" />

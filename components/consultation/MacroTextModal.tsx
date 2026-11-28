@@ -68,7 +68,11 @@ export function MacroTextModal({
   const filteredMacros = useMemo(() => {
     return macros.filter((m) => {
       if (activeCategory !== "all" && m.category !== activeCategory && m.category !== "all") {
-        return false;
+        if (activeCategory === "plan" && m.category === "advice") {
+          // Allow advice and surgical macros to appear in Plan tab
+        } else {
+          return false;
+        }
       }
       if (!search.trim()) return true;
       const q = search.toLowerCase();

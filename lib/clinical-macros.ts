@@ -480,8 +480,128 @@ export const BUILTIN_CLINICAL_MACROS: ClinicalMacro[] = [
   },
 
   // =========================================================================
-  // 8. ADVICE MACROS
+  // 8. ADVICE & SURGICAL OPERATION MACROS (Shifted Plan & Surgical Care)
   // =========================================================================
+  {
+    id: "macro-surg-preop-prep",
+    code: "SURGICAL: PRE-OP PREPARATION",
+    category: "advice",
+    description:
+      "PRE-OPERATIVE SURGICAL PREPARATION:\n1. Fasting (NPO): Strictly nothing by mouth (no food or water) for 6-8 hours before scheduled surgery time.\n2. Medications: Stop blood thinners (Aspirin, Clopidogrel, Ecosprin, Warfarin) 5-7 days prior as advised by physician. Take morning BP tablet with one small sip of water.\n3. PAC Fitness: Complete Pre-Anesthetic Checkup (PAC), 2D Echo, blood tests, and Chest X-ray prior to admission.\n4. Skin Hygiene: Take an antiseptic chlorhexidine bath the night before. Do not shave operative site at home.\n5. Notify clinic immediately if you develop fever, cough, cold, throat infection, or skin boils before admission.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-surg-tkr-advice",
+    code: "SURGICAL: TKR (KNEE REPLACEMENT)",
+    category: "advice",
+    description:
+      "TOTAL KNEE REPLACEMENT (TKR) — PATIENT CARE & EXERCISE PROTOCOL:\n• Mobilization: Start walker-assisted walking from Post-Op Day 1 under physiotherapist supervision.\n• Bed Exercises: Ankle pump exercises (20 times every hour), static quadriceps tightening, knee bending within pain limits.\n• Ice Therapy: Apply cold pack around knee for 15-20 mins 3-4 times daily to reduce post-op swelling.\n• Elevation: Keep operated leg elevated on 1 pillow under calf/heel when resting (avoid pillow directly under knee).\n• Daily Life Rules: Strictly use Western commode. Strictly avoid squatting, sitting cross-legged on floor, or deep knee bending.\n• Wound Care: Keep waterproof dressing intact and completely dry until staple removal on Post-Op Day 12-14.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-surg-thr-advice",
+    code: "SURGICAL: THR (HIP REPLACEMENT)",
+    category: "advice",
+    description:
+      "TOTAL HIP REPLACEMENT (THR) — DISLOCATION PRECAUTIONS & REHAB:\n• Strict Dislocation Precautions (First 12 Weeks):\n  1. Do not cross your legs or ankles while sitting, standing, or lying down.\n  2. Do not bend your hip beyond 90 degrees (do not bend down to pick objects or tie shoelaces).\n  3. Do not twist or turn your operated leg inward.\n  4. Sleep with an abduction pillow between knees while sleeping on back or sides.\n• Toilet & Sitting: Use raised toilet seat / high Western commode. Sit only on firm, high chairs with armrests.\n• Mobilization: Full weight bearing with walker as advised. Active ankle pumps and calf compression stockings for DVT prevention.\n• Wound Check: Keep dressing dry. Staple removal on Post-Op Day 14.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-surg-acl-advice",
+    code: "SURGICAL: ACL RECONSTRUCTION",
+    category: "advice",
+    description:
+      "ARTHROSCOPIC ACL RECONSTRUCTION — PATIENT CARE PROTOCOL:\n• Knee Brace: Keep long knee extension brace locked at 0° while walking and sleeping for the first 3-4 weeks.\n• Crutch Walking: Partial weight bearing with bilateral crutches as tolerated. Progress to full weight bearing as guided.\n• Cryotherapy: Cold pack application 20 mins every 2-3 hours to control joint effusion and graft swelling.\n• Rehabilitation: Straight leg raises (SLR) in locked brace, passive prone knee flexion up to 90°, patellar mobilization, ankle pumps.\n• Portal Care: Keep waterproof portal dressing clean and dry. First portal inspection on Day 3; stitch removal on Day 12.\n• Restrictions: Strictly avoid running, twisting, pivoting, or sudden deceleration for 6-9 months.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-surg-meniscus-advice",
+    code: "SURGICAL: MENISCUS REPAIR / RESECTION",
+    category: "advice",
+    description:
+      "ARTHROSCOPIC MENISCUS SURGERY — POST-OP CARE:\n• Meniscus Repair: Non-weight bearing or light toe-touch walking with crutches for 4 weeks to protect suture anchors. Knee flexion limited to 90° in hinged brace.\n• Partial Meniscectomy: Weight bearing as tolerated from Day 1. Gentle progressive active knee range of motion.\n• Swelling Control: Ice application 15 mins 3 times daily. Keep operated leg elevated on 2 pillows.\n• Wound: Suture removal on Post-Op Day 12. Avoid deep squats, kneeling, or jumping for 3-6 months.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-surg-rotator-cuff",
+    code: "SURGICAL: ROTATOR CUFF / SHOULDER",
+    category: "advice",
+    description:
+      "SHOULDER ARTHROSCOPY / ROTATOR CUFF REPAIR — PATIENT ADVICE:\n• Sling Immobilization: Strict shoulder immobilizer / abduction sling worn 24/7 for 4 to 6 weeks. Remove only for sponge bath.\n• Movement Restrictions: STRICTLY NO active lifting, pushing, pulling, or reaching behind the back.\n• Allowed Exercises: Gentle Codman pendulum swings (let arm hang and swing gently), active hand squeezing ball, elbow and wrist flexion.\n• Sleeping Posture: Sleep in semi-reclining position (30-45° using 3-4 pillows or recliner) with pillow support under operated elbow.\n• Wound Care: Keep portal dressings clean and dry. Suture removal on Post-Op Day 12.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-surg-fracture-orif",
+    code: "SURGICAL: FRACTURE ORIF / PLATING",
+    category: "advice",
+    description:
+      "FRACTURE FIXATION (ORIF / NAILING / PLATING) — POST-OP PROTOCOL:\n• Weight Bearing: STRICTLY NON-WEIGHT BEARING on operated lower limb until bone bridging is confirmed on X-ray (approx 6-8 weeks). Use walker or crutches.\n• Limb Elevation: Keep operated limb elevated strictly above heart level on pillows to reduce tissue tension and edema.\n• Active Movements: Continuously wiggle toes and fingers 20 times every hour to maintain circulation.\n• Plaster / Dressing Care: Keep surgical dressing and splint completely dry. Do not poke objects under cast.\n• Suture Removal: Suture / staple removal on Post-Op Day 14.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-surg-spine-advice",
+    code: "SURGICAL: SPINE DISCECTOMY / FIXATION",
+    category: "advice",
+    description:
+      "SPINE SURGERY (DISCECTOMY / DECOMPRESSION / FUSION) — POST-OP ADVICE:\n• Bed Mobility: Always use the 'Log-Roll' technique when turning in bed or getting up (move shoulders and hips together without twisting back).\n• Lumbar Support: Wear rigid Lumbo-Sacral (LS) corset belt before getting out of bed and during walking.\n• Physical Restrictions (For 6-8 Weeks):\n  1. Strictly NO forward bending from waist (bend at knees with back straight to pick anything).\n  2. Strictly NO lifting weights > 2 kg.\n  3. Avoid continuous sitting > 20-30 minutes; alternate with gentle short walks.\n• Emergency Alerts: Report immediately if sudden perineal numbness, saddle anesthesia, or loss of bowel/bladder control occurs.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-surg-carpal-trigger",
+    code: "SURGICAL: CARPAL TUNNEL / TRIGGER FINGER",
+    category: "advice",
+    description:
+      "HAND SURGERY (CARPAL TUNNEL / TRIGGER FINGER RELEASE) — ADVICE:\n• Elevation: Keep operated hand elevated in arm sling across chest for 48 hours to minimize throbbing swelling.\n• Active Finger Exercises: Make a full fist (fingertips touching palm) and fully extend fingers 10 times every hour.\n• Dressing Protection: Keep bandage completely dry. Use a waterproof plastic cover while bathing.\n• Work Restrictions: Avoid heavy lifting, carrying shopping bags, wringing wet clothes, or two-wheeler driving for 2-3 weeks.\n• Suture Removal: On Post-Op Day 10-12.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-surg-red-flags",
+    code: "SURGICAL: RED FLAG WARNING SIGNS",
+    category: "advice",
+    description:
+      "POST-OPERATIVE EMERGENCY RED FLAGS — CONTACT CLINIC / EMERGENCY IMMEDIATELY:\n1. Persistent high fever (> 100.4°F / 38°C) or severe chills.\n2. Sudden wound soakage, foul-smelling discharge, or expanding redness/warmth around incision.\n3. Severe throbbing pain not responding to prescribed pain medications.\n4. Sudden calf tightness, swelling, warmth, or pain in lower leg (suspected DVT blood clot).\n5. Sudden chest pain, shortness of breath, or breathing difficulty.\n6. Progressive numbness, tingling, or dusky blue discoloration of toes or fingers.",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-plan-ankle-sprain",
+    code: "PLAN: ANKLE SPRAIN CONSERVATIVE",
+    category: "advice",
+    description:
+      "• Rest and protection with supportive elastic ankle brace\n• Ice pack application (15 mins 3-4 times daily)\n• Elevation on pillows above heart level\n• Short-term NSAID & anti-edema medication for 5 days\n• Review after 5 days with repeat assessment",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-plan-sciatica",
+    code: "PLAN: SCIATICA CONSERVATIVE",
+    category: "advice",
+    description:
+      "• Conservative management with short-term NSAID & neuropathic agent (Pregabalin/Methylcobalamin)\n• Lumbar spinal support belt while standing/travelling\n• Physical therapy & core stabilization once acute spasm subsides\n• MRI screening if radicular pain persists after 2 weeks",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-plan-knee-oa",
+    code: "PLAN: KNEE OA MANAGEMENT",
+    category: "advice",
+    description:
+      "• Medical symptom control: NSAID + Gastroprotection for 5-7 days\n• Lifestyle modification: avoid deep squatting and stairs\n• Isometric quadriceps strengthening daily\n• Consider intra-articular Viscosupplementation / PRP if conservative management yields incomplete relief",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-plan-cervical-spondylosis",
+    code: "PLAN: CERVICAL SPONDYLOSIS",
+    category: "advice",
+    description:
+      "• Short-term NSAID with skeletal muscle relaxant for 5 days\n• Ergonomic computer monitor adjustment & neck posture correction\n• Cervical isometric exercises once acute spasm settles\n• Review in OPD after 7 days",
+    isBuiltIn: true,
+  },
+  {
+    id: "macro-plan-frozen-shoulder",
+    code: "PLAN: FROZEN SHOULDER REHAB",
+    category: "advice",
+    description:
+      "• Anti-inflammatory analgesic course for 7 days\n• Glenohumeral active assisted stretching (Codman pendulum, finger ladder exercises)\n• Intra-articular corticosteroid infiltration if pain severely limits physical therapy\n• Review in OPD after 2 weeks",
+    isBuiltIn: true,
+  },
   {
     id: "macro-teriparat",
     code: "TERIPARAT",
@@ -560,50 +680,6 @@ export const BUILTIN_CLINICAL_MACROS: ClinicalMacro[] = [
     category: "advice",
     description:
       "STRICTLY AVOID HIGH PURINE FOODS: RED MEAT, ORGAN MEATS, SEAFOOD, BEER & ALCOHOL, SWEETENED DRINKS. DRINK AT LEAST 3-4 LITERS OF WATER DAILY. REGULAR 30 MIN WALKING ONCE ACUTE FLARE SUBSIDES.",
-    isBuiltIn: true,
-  },
-
-  // =========================================================================
-  // 9. TREATMENT PLAN MACROS
-  // =========================================================================
-  {
-    id: "macro-plan-ankle-sprain",
-    code: "ANKLE SPRAIN PLAN",
-    category: "plan",
-    description:
-      "• Rest and protection with supportive elastic ankle brace\n• Ice pack application (15 mins 3-4 times daily)\n• Elevation on pillows above heart level\n• Short-term NSAID & anti-edema medication for 5 days\n• Review after 5 days with repeat assessment",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-plan-sciatica",
-    code: "SCIATICA CONSERVATIVE",
-    category: "plan",
-    description:
-      "• Conservative management with short-term NSAID & neuropathic agent (Pregabalin/Methylcobalamin)\n• Lumbar spinal support belt while standing/travelling\n• Physical therapy & core stabilization once acute spasm subsides\n• MRI screening if radicular pain persists after 2 weeks",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-plan-knee-oa",
-    code: "KNEE OA MANAGEMENT",
-    category: "plan",
-    description:
-      "• Medical symptom control: NSAID + Gastroprotection for 5-7 days\n• Lifestyle modification: avoid deep squatting and stairs\n• Isometric quadriceps strengthening daily\n• Consider intra-articular Viscosupplementation / PRP if conservative management yields incomplete relief",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-plan-cervical-spondylosis",
-    code: "CERVICAL SPONDYLOSIS PLAN",
-    category: "plan",
-    description:
-      "• Short-term NSAID with skeletal muscle relaxant for 5 days\n• Ergonomic computer monitor adjustment & neck posture correction\n• Cervical isometric exercises once acute spasm settles\n• Review in OPD after 7 days",
-    isBuiltIn: true,
-  },
-  {
-    id: "macro-plan-frozen-shoulder",
-    code: "FROZEN SHOULDER REHAB PLAN",
-    category: "plan",
-    description:
-      "• Anti-inflammatory analgesic course for 7 days\n• Glenohumeral active assisted stretching (Codman pendulum, finger ladder exercises)\n• Intra-articular corticosteroid infiltration if pain severely limits physical therapy\n• Review in OPD after 2 weeks",
     isBuiltIn: true,
   },
 ];
